@@ -44,10 +44,10 @@ A knowledge base of trusted sleep articles, searched using the month's results, 
 - **Ingestion** (`DocumentLoader.cs`): runs at startup in `Program.cs`. Splits each file into paragraph-based chunks of up to ~1000 characters (never splits a paragraph), embeds them and saves them. Skips a file if its `SourceTitle` is already stored.
 - **Monthly review**: `GetMonthSummary` asks Claude for an under-70-word summary of the month's problems, habits, goals and any standout nights (query rewriting). If that gets refused or comes back empty, it searches with the whole month's message instead. The top chunks go after the nights under a "Sleep info to base your tips on:" header. `MonthlyPrompt` tells Claude to base its tips on them but **not** to mention or name the sources.
 - Migrations aren't applied at startup. Isaac runs `dotnet ef database update` himself.
-- Still to do: test on a finished month that hasn't been reviewed yet (a saved review skips all of this), then update the README Future section. It still says "compare against similar past nights".
+- Still to do: test on a finished month that hasn't been reviewed yet (a saved review skips all of this).
 
 ## Before deploying
 
 - CORS only allows `http://localhost:3000` (`Program.cs`).
 - `appsettings.json` has a localhost `Frontend:Url`.
-- The database is Azure SQL (`chef-minhh` server, `LightsOffDb`, free offer, auto-pauses). The connection string uses `Authentication=Active Directory Default`, so there's no password: locally it logs in as Isaac's `az login` account. The deployed app will need a managed identity added as a database user. New IPs need a firewall rule on the server.
+- The database is Azure SQL (`chef-minhh` server, `LightsOffDb`, free offer, auto-pauses). The connection string uses `Authentication=Active Directory Default`, so there's no password: locally it logs in as Isaac's `az login` account. The deployed app will need a managed identity added as a database user. Isaac may switch to a SQL username and password later (the server is Entra-only right now, so that needs turning off first). New IPs need a firewall rule on the server.
