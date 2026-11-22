@@ -104,7 +104,7 @@ builder.Services.AddSingleton(new EmbeddingClient(
 ));
 
 // turns text into embeddings for the sleep articles
-builder.Services.AddScoped<IKnowledgeEmbedding, KnowledgeEmbedding>();
+builder.Services.AddScoped<IKnowledge, Knowledge>();
 
 // reads the sleep articles and saves them as chunks
 builder.Services.AddScoped<IDocumentLoader, DocumentLoader>();
