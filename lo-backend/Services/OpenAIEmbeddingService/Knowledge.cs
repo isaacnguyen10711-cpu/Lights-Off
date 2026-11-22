@@ -1,6 +1,8 @@
 ﻿using Lights_Off.Data;
+using Lights_Off.Models;
 using OpenAI;
 using OpenAI.Embeddings;
+using Microsoft.EntityFrameworkCore;
 
 namespace Lights_Off.Services.OpenAIEmbeddingService
 {
@@ -21,9 +23,28 @@ namespace Lights_Off.Services.OpenAIEmbeddingService
             return embedding.ToFloats().ToArray().ToList();
         }
 
-        public Task SearchKnowledgeAsync(string query, int topK = 5)
+        public async Task<List<KnowledgeChunk>> SearchKnowledgeAsync(string query, int topK = 5)
         {
-            throw new NotImplementedException();
+            // Get the embedding for the query
+            List<float> queryEmbedding = await GetEmbeddingAsync(query);
+
+            // Retrieve all knowledge chunks from the database
+            List<KnowledgeChunk> allKnowledgeChunks = await _context.KnowledgeChunks.ToListAsync();
+
+            // Calculate the cosine similarity between the query embedding and each knowledge chunk and return the top chunks based on similarity
+            List<KnowledgeChunk> similarities = allKnowledgeChunks
+                .Select(kc => new
+                {
+                    KnowledgeChunk = kc,
+                    Similarity = CosineSimilarity(queryEmbedding, kc.Embeddings)
+                })
+                .OrderByDescending(x => x.Similarity)
+                .Take(topK)
+                .Select(x => x.KnowledgeChunk)
+                .ToList();
+
+            // Return the top K most similar knowledge chunks
+            return similarities;
         }
 
         private static float CosineSimilarity(List<float> a, List<float> b)
