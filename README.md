@@ -20,6 +20,7 @@ In Development
 - Read the full monthly review in a popup when it's too long for the box
 - Set your name and sleep goals, change your password (for email accounts) and delete your account
 - Get AI feedback on last night's sleep and a review of each month
+- Monthly review tips are based on trusted sleep articles, picked to match your month (RAG with OpenAI embeddings)
 - AI feedback is saved and rate limited to keep costs down
 
 ## Screenshots
@@ -96,6 +97,7 @@ In Development
 ### External APIs
 
 - Anthropic Claude API
+- OpenAI Embeddings API (`text-embedding-3-small`)
 
 ## Getting Started
 
@@ -108,8 +110,9 @@ In Development
    - `Authentication:Facebook:AppId`
    - `Authentication:Facebook:AppSecret`
    - `Anthropic:Api:Key`
+   - `OpenAI:Api:Key` (for the sleep article embeddings)
    - `Smtp:Server`, `Smtp:Port`, `Smtp:Username`, `Smtp:Password`, `Smtp:SenderName`, `Smtp:SenderEmail` (with Gmail, the password has to be an app password, not your normal one)
-3. Run `dotnet ef database update`, then `dotnet run`.
+3. Run `dotnet ef database update`, then `dotnet run`. The first run loads the sleep articles into the database.
 
 ### Frontend
 
@@ -121,7 +124,6 @@ In Development
 
 ## Future Implementations
 
-- Implement RAG (OpenAI embeddings) so the monthly review can compare against similar past nights
 - Deploy to Azure
 - Send emails from my own domain through Azure Communication Services
 - Backend Tests
@@ -136,7 +138,8 @@ Lights-Off/
 │   ├── Filters/           # Request validation filters
 │   ├── Migrations/        # Database migrations
 │   ├── Models/            # Database models, DTOs and enums
-│   ├── Services/          # Sleep coach that calls the Claude API, and the email sender
+│   ├── Services/          # Sleep coach that calls the Claude API, the sleep article search, and the email sender
+│   ├── SleepDocuments/    # Sleep articles for the monthly review's knowledge base
 │   └── Program.cs         # App setup
 ├── lo-backend.Tests/      # Backend tests
 ├── lo-frontend/           # Next.js frontend
