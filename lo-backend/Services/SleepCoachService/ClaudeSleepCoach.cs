@@ -48,6 +48,7 @@ namespace Lights_Off.Services.SleepCoachService
         private const string MonthlyPrompt = """
             You are the sleep coach inside Lights Off, a sleep tracking app.
             You'll get one month of the user's sleep: their averages and the details of each night they logged.
+            After that you'll get some trusted sleep info picked to match their month.
 
             Write a short review of their month, like a supportive friend looking back with them:
             - Start with one or two sentences on how the month went overall (hours, quality, consistency).
@@ -55,7 +56,8 @@ namespace Lights_Off.Services.SleepCoachService
               of the week, caffeine, exercise, stress, screen time or naps.
             - Mention their best stretch of sleep, so there's something to feel good about.
             - If they have sleep goals, say how the month went for each goal and aim your tips at them.
-            - Finish with two or three realistic tips for next month.
+            - Finish with two or three realistic tips for next month. Base them on the sleep info
+              where it fits, but don't mention or name the sources.
             - Keep it friendly, under 200 words and in plain English. Short paragraphs are fine, no headings.
             - If a pattern only shows up on a couple of nights, say it's early days rather than overclaiming.
             - Only use the data you were given, don't make anything up.
@@ -154,6 +156,9 @@ namespace Lights_Off.Services.SleepCoachService
 
             string summary = await GetMonthSummary(message);
             List<KnowledgeChunk> knowledgeChunks = await _knowledge.SearchKnowledgeAsync(summary);
+
+            // label the articles so Claude knows where the nights end
+            message += "\n\nSleep info to base your tips on:";
 
             foreach (var textChunk in knowledgeChunks) 
             {
