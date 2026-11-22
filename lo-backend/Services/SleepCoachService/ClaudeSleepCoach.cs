@@ -2,6 +2,7 @@
 using Anthropic.Models.Messages;
 using Lights_Off.Data;
 using Lights_Off.Models;
+using Lights_Off.Services.OpenAIEmbeddingService;
 using Microsoft.EntityFrameworkCore;
 
 namespace Lights_Off.Services.SleepCoachService
@@ -9,11 +10,13 @@ namespace Lights_Off.Services.SleepCoachService
     public class ClaudeSleepCoach : ISleepCoach
     {
         private readonly AnthropicClient _anthropicClient;
+        private readonly IKnowledge _knowledge;
         private readonly LightsOffDbContext _context;
 
-        public ClaudeSleepCoach(AnthropicClient anthropicClient, LightsOffDbContext context)
+        public ClaudeSleepCoach(AnthropicClient anthropicClient, IKnowledge knowledge, LightsOffDbContext context)
         {
             _anthropicClient = anthropicClient;
+            _knowledge = knowledge;
             _context = context;
         }
 
@@ -63,7 +66,7 @@ namespace Lights_Off.Services.SleepCoachService
 
         public async Task<string> GetLatestNightFeedbackAsync(int userId)
         {
-            var lastNight = await GetLatestLogAsync(userId); 
+            var lastNight = await GetLatestLogAsync(userId);
 
             if (lastNight == null)
             {
@@ -139,13 +142,22 @@ namespace Lights_Off.Services.SleepCoachService
             var averageHours = logsInMonth.Average(s => (s.WakeUpTime - s.Bedtime).TotalHours);
             var averageQuality = logsInMonth.Average(s => s.Quality);
 
-            var message = $"My sleep in {monthStart:MMMM yyyy} ({logsInMonth.Count} nights logged):\n";
+            string message = $"My sleep in {monthStart:MMMM yyyy} ({logsInMonth.Count} nights logged):\n";
             message += $"Average: {averageHours:0.0} hours and quality {averageQuality:0.0}/10\n";
             message += $"My sleep goals: {await GetUserSleepGoals(userId)}\n\n";
+
 
             foreach (var log in logsInMonth)
             {
                 message += $"- {DescribeNight(log)}\n";
+            }
+
+            string summary = await GetMonthSummary(message);
+            List<KnowledgeChunk> knowledgeChunks = await _knowledge.SearchKnowledgeAsync(summary);
+
+            foreach (var textChunk in knowledgeChunks) 
+            {
+                message += $"\n\nArticle: {textChunk.SourceTitle}\n{textChunk.RetrievedInformation}";
             }
 
             var review = await AskClaudeAsync(MonthlyPrompt, message);
@@ -179,7 +191,7 @@ namespace Lights_Off.Services.SleepCoachService
                 Model = "claude-opus-5-5",
                 MaxTokens = 2000,
                 System = prompt,
-                Messages = [new UserMessageParam { Content = message }],
+                Messages = [new UserMessageParam { Content = message}],
             };
 
             var response = await _anthropicClient.Messages.Create(parameters);
@@ -237,7 +249,7 @@ namespace Lights_Off.Services.SleepCoachService
                 .ToListAsync();
         }
 
-        private async Task<string> GetUserSleepGoals(int userId) 
+        private async Task<string> GetUserSleepGoals(int userId)
         {
             var goals = await _context.Users
                 .Where(u => u.Id == userId)
@@ -252,5 +264,28 @@ namespace Lights_Off.Services.SleepCoachService
 
             return string.Join(", ", goals);
         }
-    }
+
+        private async Task<string> GetMonthSummary(string message)
+        {
+            // instructions for summing up the month so we can search the sleep articles
+             string SearchQueryPrompt = """
+            You'll get one month of a user's sleep logs from a sleep tracking app.
+
+            Sum up their main sleep problems and habits in under 70 words, like short sleep,
+            poor quality, caffeine after 3pm, stress, screen time before bed, long naps,
+            irregular bedtimes or no exercise. Also mention their sleep goals.
+
+            If a night really stands out, like very short sleep, a very late bedtime or a big
+            stress spike, mention it briefly and say what might have caused it.
+
+            This summary is only used to search for sleep articles, so:
+            - Only describe the problems and habits, don't give advice.
+            - Describe standout nights by what happened, not exact dates or times.
+            - Write plain sentences, no headings or bullet points.
+            """;
+
+            var summary = await AskClaudeAsync(SearchQueryPrompt, message);
+            return summary;
+        }
+}
 }
