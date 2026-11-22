@@ -290,6 +290,13 @@ namespace Lights_Off.Services.SleepCoachService
             """;
 
             var summary = await AskClaudeAsync(SearchQueryPrompt, message);
+
+            // if Claude says no, just search with the whole month instead
+            if (summary == RefusalMessage || string.IsNullOrWhiteSpace(summary))
+            {
+                return message;
+            }
+
             return summary;
         }
 }
