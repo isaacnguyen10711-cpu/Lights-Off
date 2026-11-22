@@ -6,10 +6,10 @@ namespace Lights_Off.Services.OpenAIEmbeddingService
 {
     public class DocumentLoader : IDocumentLoader
     {
-        private readonly IKnowledgeEmbedding _knowledgeEmbedding;
+        private readonly IKnowledge _knowledgeEmbedding;
         private readonly LightsOffDbContext _context;
 
-        public DocumentLoader(IKnowledgeEmbedding knowledgeEmbedding, LightsOffDbContext context)
+        public DocumentLoader(IKnowledge knowledgeEmbedding, LightsOffDbContext context)
         {
             _knowledgeEmbedding = knowledgeEmbedding;
             _context = context;
