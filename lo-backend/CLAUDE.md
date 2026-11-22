@@ -34,15 +34,17 @@ ASP.NET Core 10 API with EF Core on SQL Server, ASP.NET Identity with cookies, G
 - The monthly review only works once the month is finished (400 with a message before that). It's saved in `MonthlyReviews`.
 - `DescribeNight()` turns a log into the text sent to Claude.
 
-## RAG plan for the monthly review (next feature)
+## Knowledge base (RAG) for the monthly review
 
-Isaac's plan: a knowledge base of trusted sleep articles, searched using the month's results, so Claude's advice is based on real sources.
+A knowledge base of trusted sleep articles, searched using the month's results, so Claude's tips are based on real sources.
 
-1. Done: 11 articles saved as `.md` files in `SleepArticles/`: line 1 `# Title`, line 2 `Source: <url>`, then the text with blank lines between paragraphs. Copyrighted sources (Sleep Foundation, Woolcock, Sleep Health Foundation) are summaries in our own words, marked under the `Source:` line. NHLBI ones are public domain and copied in full. Never paste copyrighted article text in word for word.
-2. Add a `KnowledgeChunk` model (`SourceTitle`, `SourceUrl`, `Text`, `float[] Embedding` stored as JSON) and a migration.
-3. Ingestion runs at startup: split each new file into paragraph-based chunks of about 1500 characters, embed each chunk with OpenAI `text-embedding-3-small` (the `OpenAI` NuGet package, key in User Secrets as `OpenAI:ApiKey`), and save it. Skip files whose `SourceUrl` is already stored.
-4. During the monthly review, turn the month's patterns into a plain sentence, embed it, rank the chunks with cosine similarity in C#, and add the top 4 (with their titles) to the prompt. Tell Claude to base its advice on them and name the source.
-5. Update the README Future section to match. It still says "compare against similar past nights".
+- **Articles**: 11 `.md` files in `SleepDocuments/` (copied to the build output). Layout: `# Title`, a blank line, `Source: <url>`, then paragraphs with blank lines between them. Bullet lists stay stuck to their intro line so they end up in the same chunk. Copyrighted sources (Sleep Foundation, Woolcock, Sleep Health Foundation) are summaries in our own words; NHLBI ones are public domain and copied in full. Never paste copyrighted article text in word for word.
+- **Model**: `KnowledgeChunk` (`SourceTitle`, `RetrievedInformation`, `List<float> Embeddings`). No `SourceUrl`.
+- **Embedding + search** (`Services/OpenAIEmbeddingService/Knowledge.cs`, `IKnowledge`): `GetEmbeddingAsync` uses OpenAI `text-embedding-3-small` (key in User Secrets as `OpenAI:Api:Key`). `SearchKnowledgeAsync(query, topK = 5)` embeds the query, loads every chunk, ranks them with `CosineSimilarity` in C# and returns the top K. Fine for ~42 chunks; a vector database would only be worth it with thousands.
+- **Ingestion** (`DocumentLoader.cs`): runs at startup in `Program.cs`. Splits each file into paragraph-based chunks of up to ~1000 characters (never splits a paragraph), embeds them and saves them. Skips a file if its `SourceTitle` is already stored.
+- **Monthly review**: `GetMonthSummary` asks Claude for an under-70-word summary of the month's problems, habits, goals and any standout nights (query rewriting). If that gets refused or comes back empty, it searches with the whole month's message instead. The top chunks go after the nights under a "Sleep info to base your tips on:" header. `MonthlyPrompt` tells Claude to base its tips on them but **not** to mention or name the sources.
+- Migrations aren't applied at startup. Isaac runs `dotnet ef database update` himself.
+- Still to do: test on a finished month that hasn't been reviewed yet (a saved review skips all of this), then update the README Future section. It still says "compare against similar past nights".
 
 ## Before deploying
 
