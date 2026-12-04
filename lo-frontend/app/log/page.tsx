@@ -6,7 +6,8 @@ import Choice from "../../components/Choice";
 import PopUpDialog from "../../components/PopUpDialog";
 import { labelStyles, primaryButtonStyles, secondaryButtonStyles } from "../../components/styles";
 import { useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query"; 
+import { useQueryClient } from "@tanstack/react-query";
+import { getOldestNightAllowedToLog } from "../../components/dates";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -44,6 +45,8 @@ export default function LogPage() {
       dateRef.current.value = dateFromUrl ?? today;
       // can't log a night that hasn't happened yet
       dateRef.current.max = today;
+      // and nothing from a month that's already locked
+      dateRef.current.min = getOldestNightAllowedToLog();
     }
   }, []);
 
@@ -98,6 +101,12 @@ export default function LogPage() {
       // backend only allows one log per day
       if (response.status === 409) {
         setErrorMessage("You already logged this night.");
+        return;
+      }
+
+      // the backend sends back a plain message, like when the month is locked
+      if (response.status === 400) {
+        setErrorMessage(await response.text());
         return;
       }
 

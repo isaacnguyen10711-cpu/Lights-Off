@@ -113,9 +113,9 @@ function UpdateLogForm() {
         body: JSON.stringify(body),
       });
 
-      // they changed the date to one that's already logged
-      if (response.status === 409) {
-        setErrorMessage("You already logged this night.");
+      // the backend sends back a plain message, like when the month is locked
+      if (response.status === 400) {
+        setErrorMessage(await response.text());
         return;
       }
 
@@ -187,7 +187,8 @@ function UpdateLogForm() {
           <div className="flex flex-col gap-5 xl:gap-6">
             <label>
               <span className={labelStyles}>Date</span>
-              <input type="date" name="date" required className={inputStyles} defaultValue={logData.date} />
+              {/* readOnly not disabled, disabled inputs get left out of formData */}
+              <input type="date" name="date" readOnly className={`${inputStyles} opacity-60 cursor-not-allowed`} defaultValue={logData.date} />
             </label>
 
             <div className="grid grid-cols-2 gap-3 xl:gap-4">
