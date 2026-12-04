@@ -125,18 +125,19 @@ public class SleepLogsController : ControllerBase
             return NotFound();
         }
 
+        // you can only change the times, not which day the log is for
         var date = DateOnly.FromDateTime(sleeplog.WakeUpTime);
 
-        // only one log per day, but skip this log itself
-        var dateTaken = await _context.SleepLogs
-            .AnyAsync(s => s.UserId == userId && s.Date == date && s.SleepLogId != sleeplogid);
-
-        if (dateTaken)
+        if (date != existingLog.Date)
         {
-            return Conflict("You already logged sleep for this date.");
+            return BadRequest("You can only change the times, not the date.");
         }
 
-        existingLog.Date = date;
+        if (existingLog.Date < GetOldestNightAllowedToLog())
+        {
+            return BadRequest("You cannot update sleep for a previous month.");
+        }
+
         existingLog.Bedtime = sleeplog.Bedtime;
         existingLog.WakeUpTime = sleeplog.WakeUpTime;
         existingLog.Quality = sleeplog.Quality;
@@ -164,6 +165,11 @@ public class SleepLogsController : ControllerBase
 
         // the log belongs to the day they woke up
         var date = DateOnly.FromDateTime(sleeplog.WakeUpTime);
+
+        if (date < GetOldestNightAllowedToLog())
+        {
+            return BadRequest("You cannot log sleep for a previous month.");
+        }
 
         // only one log per day
         var alreadyLogged = await _context.SleepLogs
@@ -198,5 +204,13 @@ public class SleepLogsController : ControllerBase
     private int GetUserId()
     {
         return int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    }
+
+    // oldest night you can still log or edit. go back 1 day so
+    // last month stays open on the 1st, then it locks on the 2nd
+    private static DateOnly GetOldestNightAllowedToLog()
+    {
+        var yesterday = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-1));
+        return new DateOnly(yesterday.Year, yesterday.Month, 1);
     }
 }
