@@ -53,9 +53,9 @@ jobs:
     - name: Azure Login
       uses: azure/login@v2
       with:
-        client-id: ${{ vars.LightsOff_CLIENT_ID_7061 }}
-        tenant-id: ${{ vars.LightsOff_TENANT_ID_CC3B }}
-        subscription-id: ${{ vars.LightsOff_SUBSCRIPTION_ID_CC3B }}
+        client-id: ${{ vars.LightsOff_CLIENT_ID_156F }}
+        tenant-id: ${{ vars.LightsOff_TENANT_ID_156F }}
+        subscription-id: ${{ vars.LightsOff_SUBSCRIPTION_ID_156F }}
     - name: Deploy to Azure WebApp
       uses: azure/webapps-deploy@v2
       with:
