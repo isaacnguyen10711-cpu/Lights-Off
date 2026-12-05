@@ -70,7 +70,8 @@ function UpdateLogForm() {
     setErrorMessage(null);
     // read every input in the form by its name
     const formData = new FormData(event.currentTarget);
-    const date = formData.get("date");
+    // the date never changes, so take it from the log itself
+    const date = logData!.date;
     const bedtime = formData.get("bedtime");
     const wakeUpTime = formData.get("wakeUpTime");
     const quality = formData.get("quality");
@@ -185,11 +186,13 @@ function UpdateLogForm() {
         {/* the night, the only bit they have to fill in */}
         <section className={`${sectionStyles} mt-6 xl:mt-8`}>
           <div className="flex flex-col gap-5 xl:gap-6">
-            <label>
-              <span className={labelStyles}>Date</span>
-              {/* readOnly not disabled, disabled inputs get left out of formData */}
-              <input type="date" name="date" readOnly className={`${inputStyles} opacity-60 cursor-not-allowed`} defaultValue={logData.date} />
-            </label>
+            {/* the date can't be changed, so just show it */}
+            <div>
+              <p className={labelStyles}>Date</p>
+              <p className="mt-2 text-base xl:text-lg text-strong">
+                {new Date(`${logData.date}T00:00:00`).toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "short", year: "numeric" })}
+              </p>
+            </div>
 
             <div className="grid grid-cols-2 gap-3 xl:gap-4">
               <label>

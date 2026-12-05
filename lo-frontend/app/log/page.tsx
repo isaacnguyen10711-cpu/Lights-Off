@@ -7,7 +7,6 @@ import PopUpDialog from "../../components/PopUpDialog";
 import { labelStyles, primaryButtonStyles, secondaryButtonStyles } from "../../components/styles";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { getOldestNightAllowedToLog } from "../../components/dates";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -27,6 +26,7 @@ const durations = ["None", "< 30 min", "30–60 min", "60+ min"];
 
 export default function LogPage() {
   const dateRef = useRef<HTMLInputElement>(null);
+  const dateTextRef = useRef<HTMLParagraphElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -37,16 +37,17 @@ export default function LogPage() {
   useEffect(() => {
     // clear what they picked last time, back to the empty form. this also clears the error (see onReset)
     formRef.current?.reset();
-    // set the date input to today's date on page load, use en-CA format so it works in all browsers (YYYY-MM-DD)
+    // en-CA gives YYYY-MM-DD, the format the backend wants
+    const today = new Date().toLocaleDateString("en-CA");
+    // the dashboard sends ?date= when they tap an empty day, otherwise use today
+    const date = new URLSearchParams(window.location.search).get("date") ?? today;
+    // hidden input so the date still goes in the form data
     if (dateRef.current) {
-      const today = new Date().toLocaleDateString("en-CA");
-      // the dashboard sends ?date= when they tap an empty day, otherwise use today
-      const dateFromUrl = new URLSearchParams(window.location.search).get("date");
-      dateRef.current.value = dateFromUrl ?? today;
-      // can't log a night that hasn't happened yet
-      dateRef.current.max = today;
-      // and nothing from a month that's already locked
-      dateRef.current.min = getOldestNightAllowedToLog();
+      dateRef.current.value = date;
+    }
+    // show it nicely, like "Friday, 5 Dec 2026"
+    if (dateTextRef.current) {
+      dateTextRef.current.textContent = new Date(`${date}T00:00:00`).toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "short", year: "numeric" });
     }
   }, []);
 
@@ -165,10 +166,12 @@ return (
       {/* the night, the only bit they have to fill in */}
       <section className={`${sectionStyles} mt-6 xl:mt-8`}>
         <div className="flex flex-col gap-5 xl:gap-6">
-          <label>
-            <span className={labelStyles}>Date</span>
-            <input type="date" name="date" ref={dateRef} required className={inputStyles} />
-          </label>
+          {/* the date can't be changed here, they pick the night on the dashboard */}
+          <div>
+            <p className={labelStyles}>Date</p>
+            <p ref={dateTextRef} className="mt-2 text-base xl:text-lg text-strong"></p>
+            <input type="hidden" name="date" ref={dateRef} />
+          </div>
 
           <div className="grid grid-cols-2 gap-3 xl:gap-4">
             <label>
