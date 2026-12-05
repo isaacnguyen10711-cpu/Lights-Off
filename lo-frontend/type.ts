@@ -45,6 +45,8 @@ export type StatBoxProps = {
 
 export type NightDetailsProps = {
   log: SleepLogProps;
+  // false for nights in a locked month
+  canEdit: boolean;
 };
 
 export type SleepLogProps = {
@@ -75,6 +77,6 @@ export type PopUpDialogProps = {
 export type EmptyNightProps = {
   // the night they tapped, like "2026-11-15"
   date: string;
-  // false for days that haven't happened yet
+  // false for days that haven't happened yet, or are in a locked month
   canLog: boolean;
 };

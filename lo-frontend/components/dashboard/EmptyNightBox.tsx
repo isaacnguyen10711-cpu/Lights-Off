@@ -19,7 +19,7 @@ function EmptyNightBox({ date, canLog }: EmptyNightProps) {
           </Link>
         </>
       ) : (
-        <p className="mt-2 text-sm xl:text-base text-muted">You can not log this night yet.</p>
+        <p className="mt-2 text-sm xl:text-base text-muted">You can&rsquo;t log this night.</p>
       )}
     </div>
   );

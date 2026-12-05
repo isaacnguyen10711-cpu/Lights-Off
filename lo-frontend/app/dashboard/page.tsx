@@ -162,8 +162,15 @@ export default function DashboardPage() {
     ? `${year}-${String(month).padStart(2, "0")}-${String(selectedDay).padStart(2, "0")}`
     : null;
 
-  // Use the selectedDate and todayString to determine if the selected day can be logged
-  const canLogSelectedDay = !!selectedDate && !!todayString && selectedDate <= todayString;
+  // "2026-12-05" -> "2026-12-01" and "2026-12-02"
+  const firstDayOfMonth = todayString ? `${todayString.slice(0, 8)}01` : null;
+  const secondDayOfMonth = todayString ? `${todayString.slice(0, 8)}02` : null;
+
+  // from the 2nd, last month and older are locked
+  const isSelectedDayClosed = !!selectedDate && !!todayString && todayString >= secondDayOfMonth! && selectedDate < firstDayOfMonth!;
+
+  // can't log a day that hasn't happened yet, or one in a locked month
+  const canLogSelectedDay = !!selectedDate && !!todayString && selectedDate <= todayString && !isSelectedDayClosed;
 
   const calendarRef = useRef<HTMLDivElement>(null);
   const nightRef = useRef<HTMLDivElement>(null);
@@ -294,7 +301,7 @@ export default function DashboardPage() {
           {selectedDate && (
             <div ref={nightRef} className="min-w-0 order-first xl:order-none md:flex-1">
               {selectedLog
-                ? <NightDetailsBox log={selectedLog} />
+                ? <NightDetailsBox log={selectedLog} canEdit={!isSelectedDayClosed} />
                 : <EmptyNightBox date={selectedDate} canLog={canLogSelectedDay} />}
             </div>
           )}

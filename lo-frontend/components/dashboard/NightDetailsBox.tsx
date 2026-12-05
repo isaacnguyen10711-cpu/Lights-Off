@@ -7,7 +7,7 @@ import { labelStyles, secondaryButtonStyles } from "../styles";
 const durationLabels = ["None", "Under 30 min", "30 to 60 min", "Over 60 min"];
 
 // everything about the night they clicked on in the calendar
-function NightDetailsBox({ log }: NightDetailsProps) {
+function NightDetailsBox({ log, canEdit }: NightDetailsProps) {
   const date = new Date(`${log.date}T00:00:00`).toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "short" });
   const bed = new Date(log.bedtime).toLocaleTimeString("en-AU", { hour: "2-digit", minute: "2-digit" });
   const up = new Date(log.wakeUpTime).toLocaleTimeString("en-AU", { hour: "2-digit", minute: "2-digit" });
@@ -32,10 +32,12 @@ function NightDetailsBox({ log }: NightDetailsProps) {
         <Habit label="Nap" value={log.afternoonNapDuration == null ? "-" : durationLabels[log.afternoonNapDuration]} />
       </dl>
 
-      {/* opens this night in the update page, any past night, not just last night */}
-      <Link href={`/update-log?id=${log.sleepLogId}`} className={`${secondaryButtonStyles} hover:-translate-y-1 mt-5`}>
-        Edit this night
-      </Link>
+      {/* opens this night in the update page, hidden for nights in a locked month */}
+      {canEdit && (
+        <Link href={`/update-log?id=${log.sleepLogId}`} className={`${secondaryButtonStyles} hover:-translate-y-1 mt-5`}>
+          Edit this night
+        </Link>
+      )}
     </div>
   );
 }
