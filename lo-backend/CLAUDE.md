@@ -5,7 +5,7 @@ ASP.NET Core 10 API with EF Core on SQL Server, ASP.NET Identity with cookies, G
 ## Rules
 
 - Every sleep log query is filtered by the logged-in user's id.
-- Never print or commit secrets. They live in User Secrets.
+- Never print or commit secrets. They live in `.env` (gitignored, loaded by DotNetEnv at the top of `Program.cs`). Keys use `__` instead of `:`, e.g. `OpenAI__Api__Key`. `.env.example` lists the names.
 - Keep the code junior-readable, with short comments that say what the code does.
 
 ## Endpoints
@@ -33,7 +33,7 @@ ASP.NET Core 10 API with EF Core on SQL Server, ASP.NET Identity with cookies, G
 
 - Implements `IEmailSender<User>`. Only `SendConfirmationLinkAsync` and `SendPasswordResetCodeAsync` are called by `MapIdentityApi`.
 - Links point at the frontend (`/confirm-email`, `/reset-password`) using `Frontend:Url` from config. The confirm link keeps the query string from Identity's link (HTML-decoded).
-- SMTP settings come from User Secrets.
+- SMTP settings come from `.env`.
 
 ## Sleep coach (`Services/SleepCoachService/ClaudeSleepCoach.cs`)
 
@@ -47,7 +47,7 @@ A knowledge base of trusted sleep articles, searched using the month's results, 
 
 - **Articles**: 11 `.md` files in `SleepDocuments/` (copied to the build output). Layout: `# Title`, a blank line, `Source: <url>`, then paragraphs with blank lines between them. Bullet lists stay stuck to their intro line so they end up in the same chunk. Copyrighted sources (Sleep Foundation, Woolcock, Sleep Health Foundation) are summaries in our own words; NHLBI ones are public domain and copied in full. Never paste copyrighted article text in word for word.
 - **Model**: `KnowledgeChunk` (`SourceTitle`, `RetrievedInformation`, `List<float> Embeddings`). No `SourceUrl`.
-- **Embedding + search** (`Services/OpenAIEmbeddingService/Knowledge.cs`, `IKnowledge`): `GetEmbeddingAsync` uses OpenAI `text-embedding-3-small` (key in User Secrets as `OpenAI:Api:Key`). `SearchKnowledgeAsync(query, topK = 5)` embeds the query, loads every chunk, ranks them with `CosineSimilarity` in C# and returns the top K. Fine for ~42 chunks; a vector database would only be worth it with thousands.
+- **Embedding + search** (`Services/OpenAIEmbeddingService/Knowledge.cs`, `IKnowledge`): `GetEmbeddingAsync` uses OpenAI `text-embedding-3-small` (key in `.env` as `OpenAI__Api__Key`). `SearchKnowledgeAsync(query, topK = 5)` embeds the query, loads every chunk, ranks them with `CosineSimilarity` in C# and returns the top K. Fine for ~42 chunks; a vector database would only be worth it with thousands.
 - **Ingestion** (`DocumentLoader.cs`): runs at startup in `Program.cs`. Splits each file into paragraph-based chunks of up to ~1000 characters (never splits a paragraph), embeds them and saves them. Skips a file if its `SourceTitle` is already stored.
 - **Monthly review**: `GetMonthSummary` asks Claude for an under-70-word summary of the month's problems, habits, goals and any standout nights (query rewriting). If that gets refused or comes back empty, it searches with the whole month's message instead. The top chunks go after the nights under a "Sleep info to base your tips on:" header. `MonthlyPrompt` tells Claude to base its tips on them but **not** to mention or name the sources.
 - Migrations aren't applied at startup. Isaac runs `dotnet ef database update` himself.
@@ -57,4 +57,4 @@ A knowledge base of trusted sleep articles, searched using the month's results, 
 
 - CORS only allows `http://localhost:3000` (`Program.cs`).
 - `appsettings.json` has a localhost `Frontend:Url`.
-- The database is Azure SQL (`chef-minhh` server, `LightsOffDb`, free offer, auto-pauses). The connection string uses `Authentication=Active Directory Default`, so there's no password: locally it logs in as Isaac's `az login` account. The deployed app will need a managed identity added as a database user. Isaac may switch to a SQL username and password later (the server is Entra-only right now, so that needs turning off first). New IPs need a firewall rule on the server.
+- The database is Azure SQL (`chef-minhh` server, `LightsOffDb`, free offer, auto-pauses). The connection string is in `.env` and logs in with the server admin `CloudSAdec96174` and a password (the server must allow SQL auth, not Entra-only). New IPs need a firewall rule on the server.

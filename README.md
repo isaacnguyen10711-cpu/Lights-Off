@@ -103,15 +103,13 @@ In Development
 
 ### Backend
 
-1. Open `lo-backend` and set your connection string in `appsettings.json`.
-2. Add these keys with User Secrets (`dotnet user-secrets set "<key>" "<value>"`):
-   - `Authentication:Google:ClientId`
-   - `Authentication:Google:ClientSecret`
-   - `Authentication:Facebook:AppId`
-   - `Authentication:Facebook:AppSecret`
-   - `Anthropic:Api:Key`
-   - `OpenAI:Api:Key` (for the sleep article embeddings)
-   - `Smtp:Server`, `Smtp:Port`, `Smtp:Username`, `Smtp:Password`, `Smtp:SenderName`, `Smtp:SenderEmail` (with Gmail, the password has to be an app password, not your normal one)
+1. Open `lo-backend`, copy `.env.example` to `.env` and fill in the values:
+   - `ConnectionStrings__DefaultConnection` (your SQL Server connection string)
+   - `Authentication__Google__ClientId`, `Authentication__Google__ClientSecret`
+   - `Authentication__Facebook__AppId`, `Authentication__Facebook__AppSecret`
+   - `Anthropic__Api__Key`
+   - `OpenAI__Api__Key` (for the sleep article embeddings)
+   - `Smtp__Server`, `Smtp__Port`, `Smtp__Username`, `Smtp__Password`, `Smtp__SenderName`, `Smtp__SenderEmail` (with Gmail, the password has to be an app password, not your normal one)
 3. Run `dotnet ef database update`, then `dotnet run`. The first run loads the sleep articles into the database.
 
 ### Frontend
