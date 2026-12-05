@@ -164,6 +164,16 @@ function UpdateLogForm() {
         />
       )}
 
+      {/* something went wrong, OK closes it so they can fix the form */}
+      {errorMessage && (
+        <PopUpDialog
+          title="Couldn't update this night"
+          message={errorMessage}
+          firstButtonText="OK"
+          onFirstButtonClick={() => setErrorMessage(null)}
+        />
+      )}
+
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 md:px-8 xl:px-20 py-4 md:py-5">
         <p className="text-xl md:text-2xl font-bold tracking-tight">Lights Off</p>
         <Link href="/home" className="text-sm xl:text-base font-semibold text-muted transition-colors hover:text-strong">
@@ -176,12 +186,6 @@ function UpdateLogForm() {
         <h1 className="text-3xl md:text-4xl leading-tight font-semibold tracking-tight">
           Update this night
         </h1>
-
-        {errorMessage && (
-          <p className="mt-3 whitespace-pre-line text-sm text-red-500">
-            {errorMessage}
-          </p>
-        )}
 
         {/* the night, the only bit they have to fill in */}
         <section className={`${sectionStyles} mt-6 xl:mt-8`}>
