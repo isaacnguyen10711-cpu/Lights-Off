@@ -18,7 +18,7 @@ Start Claude Code from this root folder, even for backend-only or frontend-only 
 
 ## Where it's up to
 
-Done: email/Google/Facebook login, email confirmation, forgot/reset password, logging and editing nights (any past night from the calendar), home page, dashboard calendar with month review, profile with sleep goals, AI coach, GSAP animations.
+Done: email/Google/Facebook login, email confirmation, forgot/reset password, logging and editing nights (from the calendar, this month only), locked past months (from the 2nd of the new month, so monthly reviews never go stale), home page, dashboard calendar with month review, profile with sleep goals, AI coach, GSAP animations.
 
 Next, in order:
 

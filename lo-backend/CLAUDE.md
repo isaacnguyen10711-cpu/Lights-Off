@@ -12,7 +12,14 @@ ASP.NET Core 10 API with EF Core on SQL Server, ASP.NET Identity with cookies, G
 
 - `/api/identity/*`: `MapIdentityApi<User>()` (register, login, confirmEmail, resendConfirmationEmail, forgotPassword, resetPassword).
 - `/api/authentication`: `login` and `callback` (Google/Facebook), `GET/PUT/DELETE me`, `logout`.
-- `/api/sleeplogs`: `GET ?year=&month=` (logs plus month averages), `GET {id}`, `GET latest-log`, `POST` (409 if that day is already logged), `PUT {id}`.
+- `/api/sleeplogs`: `GET ?year=&month=` (logs plus month averages), `GET {id}`, `GET latest-log`, `POST` (409 if that day is already logged), `PUT {id}` (only the times and habits change, never the date).
+
+## Locked months
+
+- Past months can't be logged or edited, so a saved monthly review never goes stale.
+- `GetOldestNightAllowedToLog()` in `SleepLogsController` returns the 1st of the month of (UTC today - 1 day). That gives a 1 day grace period: last month stays open on the 1st and locks on the 2nd.
+- `POST` and `PUT` return 400 with a plain text message for a locked night. `PUT` also returns 400 if the date is changed. The frontend shows the text in a popup.
+- It's UTC, so in Adelaide the lock starts about 10.5 hours late at the change of month. Fine for now.
 - `/api/sleepcoach`: `latest-night` and `monthly?year=&month=`. Both use the `AIFeedbackRequest` rate limit policy.
 
 ## Identity

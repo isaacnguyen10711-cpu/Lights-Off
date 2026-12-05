@@ -8,7 +8,7 @@ Next.js 16, TypeScript, Tailwind v4, TanStack Query, GSAP.
 
 - `/` login, `/register`, `/confirm-email`, `/forgot-password`, `/reset-password`
 - `/home`: last night's sleep and the coach's feedback
-- `/log` (takes `?date=` from the dashboard), `/update-log?id=`
+- `/log` (takes `?date=` from the dashboard, otherwise today), `/update-log?id=`. Both show the date as plain text, it can't be changed. Their errors show in a `PopUpDialog`.
 - `/dashboard`: month calendar, month stats, month review, details of the picked night
 - `/profile`, `/change-password`
 
@@ -42,6 +42,14 @@ Pages stay alive in the background after you leave them, and their `useEffect` r
 - The log page calls `formRef.current?.reset()` in its effect, and `onReset` clears the error message.
 - Close popups in the button that leaves the page, not when coming back, so they don't flash.
 - Avoid calling `setState` straight inside `useEffect` (the `react-hooks/set-state-in-effect` lint rule). The dashboard date effect is the known exception.
+
+## Locked months
+
+The backend blocks logging or editing a night in a past month, from the 2nd of the new month (see `lo-backend/CLAUDE.md`). The dashboard hides the buttons to match:
+
+- `isSelectedDayClosed` is true when today is on or after the 2nd of this month and the picked day is before the 1st. Both dates come from `todayString` with plain string compares, so there's no new state.
+- `canLogSelectedDay` also needs `!isSelectedDayClosed`, and `NightDetailsBox` gets `canEdit={!isSelectedDayClosed}`.
+- On the 1st, two months back still looks open on the dashboard, but the backend blocks it. Known and fine.
 
 ## Data (TanStack Query)
 
