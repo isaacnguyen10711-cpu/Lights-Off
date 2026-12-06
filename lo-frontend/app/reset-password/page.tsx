@@ -8,7 +8,8 @@ import { labelStyles, signInInputStyles } from "../../components/styles";
 import LoadingScreen from "../../components/LoadingScreen";
 import PopUpDialog from "../../components/PopUpDialog";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+// empty on vercel, so calls go to /api on the same site and vercel passes them to azure
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 function ResetPasswordForm() {
   const router = useRouter();

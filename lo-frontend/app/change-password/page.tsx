@@ -6,7 +6,8 @@ import { useState } from "react";
 import PopUpDialog from "../../components/PopUpDialog";
 import { labelStyles, primaryButtonStyles, secondaryButtonStyles } from "../../components/styles";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+// empty on vercel, so calls go to /api on the same site and vercel passes them to azure
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 
 const inputStyles =

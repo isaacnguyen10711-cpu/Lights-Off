@@ -8,7 +8,8 @@ import { labelStyles, primaryButtonStyles, secondaryButtonStyles } from "../../c
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+// empty on vercel, so calls go to /api on the same site and vercel passes them to azure
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 // same as boxStyles, just without the brighter border on hover
 const sectionStyles = "rounded-2xl border border-line bg-field p-4 md:p-5 xl:p-6";

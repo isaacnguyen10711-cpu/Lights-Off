@@ -9,7 +9,8 @@ import { SignInDetails } from "../../type";
 import PopUpDialog from "@/components/PopUpDialog";
 
 // the backend address, set in .env.local
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+// empty on vercel, so calls go to /api on the same site and vercel passes them to azure
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 export default function RegisterPage() {
   const [showEmailNotConfirmedDialog, setShowEmailNotConfirmedDialog] = useState(false);

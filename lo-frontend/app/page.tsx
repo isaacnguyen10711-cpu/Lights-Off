@@ -11,7 +11,8 @@ import { SignInDetails } from "../type";
 import PopUpDialog from "@/components/PopUpDialog";
 
 // the backend address, set in .env.local
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+// empty on vercel, so calls go to /api on the same site and vercel passes them to azure
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 const socialStyles =
   "flex h-12 md:h-11 xl:h-12 flex-1 items-center justify-center gap-3 md:gap-2 xl:gap-3 rounded-xl border border-line bg-field text-base md:text-sm xl:text-base font-semibold transition duration-300 hover:-translate-y-1 hover:border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-strong";

@@ -14,7 +14,8 @@ import { prefersReducedMotion } from "../../components/motion";
 
 gsap.registerPlugin(useGSAP);
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+// empty on vercel, so calls go to /api on the same site and vercel passes them to azure
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 export default function HomePage() {
   const router = useRouter();
