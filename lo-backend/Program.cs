@@ -173,4 +173,7 @@ app.UseRateLimiter();
 app.MapControllers();
 app.MapGroup("/api/identity").MapIdentityApi<User>();
 
+// the home address, so we can quickly check the api is up
+app.MapGet("/", () => "Lights Off is running");
+
 app.Run();
