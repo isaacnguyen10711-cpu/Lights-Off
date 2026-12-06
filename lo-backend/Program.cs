@@ -140,7 +140,15 @@ using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     var documentLoader = services.GetRequiredService<IDocumentLoader>();
-    await documentLoader.LoadDocumentsAsync(Path.Combine(AppContext.BaseDirectory, "SleepDocuments"));
+    try
+    {
+        await documentLoader.LoadDocumentsAsync(Path.Combine(AppContext.BaseDirectory, "SleepDocuments"));
+    }
+    catch (Exception ex)
+    {
+        // the database might still be waking up, so log it and start anyway. it tries again next start
+        app.Logger.LogError(ex, "Couldn't load the sleep documents");
+    }
 }
 
 // Configure the HTTP request pipeline.
