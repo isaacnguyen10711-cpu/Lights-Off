@@ -178,7 +178,8 @@ export default function DashboardPage() {
 
   // the days pop in one by one when the calendar shows up or the month changes
   useGSAP(() => {
-    if (prefersReducedMotion() || !calendarRef.current) return;
+    // skip it when there are no days yet, like the first moment before the month is set
+    if (prefersReducedMotion() || !calendarRef.current || calendarRef.current.children.length === 0) return;
     gsap.from(calendarRef.current.children, { autoAlpha: 0, scale: 0.9, duration: 0.5, ease: "power2.out", stagger: 0.02 });
   }, { dependencies: [month, isLoading], revertOnUpdate: true });
 

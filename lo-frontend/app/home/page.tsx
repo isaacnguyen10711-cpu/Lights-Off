@@ -102,7 +102,7 @@ export default function HomePage() {
 
   // when the page opens, last night's boxes slide up one after another
   useGSAP(() => {
-    if (prefersReducedMotion() || !boxesRef.current) return;
+    if (prefersReducedMotion() || !boxesRef.current || boxesRef.current.children.length === 0) return;
     gsap.from(boxesRef.current.children, { autoAlpha: 0, y: 20, duration: 0.6, ease: "power2.out", stagger: 0.12 });
   });
 

@@ -17,7 +17,7 @@ const PopUpDialog = ({ title, message, firstButtonText, secondButtonText, onFirs
 
   // runs once when the popup shows up
   useGSAP(() => {
-    if (prefersReducedMotion()) return;
+    if (prefersReducedMotion() || !backdropRef.current || !boxRef.current) return;
     // the dark layer fades in, and the box fades in while rising a little and growing to full size
     gsap.from(backdropRef.current, { autoAlpha: 0, duration: 0.3 });
     gsap.from(boxRef.current, { autoAlpha: 0, y: 16, scale: 0.96, duration: 0.5, ease: "power2.out" });
