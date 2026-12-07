@@ -123,7 +123,6 @@ function UpdateLogForm() {
 
       if (!response.ok) {
         setErrorMessage("Failed to update. Please try again.");
-        console.error("Error response:", await response.text());
         return;
       }
 
@@ -135,8 +134,7 @@ function UpdateLogForm() {
       // the popup's OK button takes them home
       setShowUpdatedDialog(true);
     }
-    catch (error) {
-      console.error("Error updating log:", error);
+    catch {
       setErrorMessage("We can't reach the server right now. Try again in a minute.");
     }
   };

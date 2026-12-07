@@ -129,8 +129,7 @@ export default function HomePage() {
       });
       // no message needed, landing back on the login page shows they're logged out
     }
-    catch (error) {
-      console.error("Error logging out:", error);
+    catch {
     }
     // forget everything saved for this user, or the login page would still think they are logged in
     queryClient.clear();

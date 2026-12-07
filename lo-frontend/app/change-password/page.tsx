@@ -61,8 +61,7 @@ export default function ChangePasswordPage() {
 
       setShowPasswordChangedDialog(true);
     }
-    catch (error) {
-      console.error("Error changing password:", error);
+    catch {
       setErrorMessage("We can't reach the server right now. Try again in a minute.");
     }
   };

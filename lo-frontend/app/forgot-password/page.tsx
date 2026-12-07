@@ -35,8 +35,7 @@ export default function ForgotPasswordPage() {
         setShowResetLinkSentDialog(true);
       }
     }
-    catch (err) {
-      console.error("Error sending reset email:", err);
+    catch {
       setError("We can't reach the server right now. Try again in a minute.");
     }
   };

@@ -69,8 +69,7 @@ function ResetPasswordForm() {
 
       setShowPasswordResetDialog(true);
     }
-    catch (err) {
-      console.error("Error resetting password:", err);
+    catch {
       setErrorMessage("We can't reach the server right now. Try again in a minute.");
     }
   };

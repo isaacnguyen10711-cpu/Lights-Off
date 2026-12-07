@@ -118,8 +118,7 @@ export default function SignInPage() {
           router.replace("/home");
         }
       }
-      catch (error) {
-        console.error("Error during sign in:", error);
+      catch {
         setErrorMessage("We can't reach the server right now. Try again in a minute.");
       }
     };
@@ -147,8 +146,7 @@ export default function SignInPage() {
         // swap to the "email sent" popup
         setShowResendEmailDialog(true);
       }
-      catch (error) {
-        console.error("Error resending confirmation email:", error);
+      catch {
         setShowEmailNotConfirmedDialog(false);
         setErrorMessage("We can't reach the server right now. Try again in a minute.");
       }

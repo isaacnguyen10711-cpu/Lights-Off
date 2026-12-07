@@ -94,8 +94,7 @@ export default function ProfilePage() {
       setShowProfileUpdatedDialog(true);
       setIsEditingProfile(false);
     }
-    catch (error) {
-      console.error("Error updating profile:", error);
+    catch {
       setErrorMessage("We can't reach the server right now. Try again in a minute.");
     }
   };
@@ -118,8 +117,7 @@ export default function ProfilePage() {
 
       setShowDeletedDialog(true);
     }
-    catch (error) {
-      console.error("Error deleting account:", error);
+    catch {
       setErrorMessage("We can't reach the server right now. Try again in a minute.");
     }
   };

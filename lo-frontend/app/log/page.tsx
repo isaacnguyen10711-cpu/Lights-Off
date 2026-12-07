@@ -114,7 +114,6 @@ export default function LogPage() {
 
       if (!response.ok) {
         setErrorMessage("Failed to submit form. Please try again.");
-        console.error("Error response:", await response.text());
       }
       else {
         queryClient.invalidateQueries({ queryKey: ["sleepLogs"] });
@@ -123,8 +122,7 @@ export default function LogPage() {
         setShowLoggedDialog(true);
       }
     }
-    catch (error) {
-      console.error("Error submitting form:", error);
+    catch {
       setErrorMessage("We can't reach the server right now. Try again in a minute.");
     }
   };

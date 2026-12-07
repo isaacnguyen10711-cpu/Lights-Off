@@ -60,8 +60,7 @@ export default function RegisterPage() {
         setShowEmailNotConfirmedDialog(true);
       }
     }
-    catch (error) {
-      console.error("Error during sign up:", error);
+    catch {
     }
   };
 
