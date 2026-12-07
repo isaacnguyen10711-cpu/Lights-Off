@@ -53,8 +53,24 @@ A knowledge base of trusted sleep articles, searched using the month's results, 
 - Migrations aren't applied at startup. Isaac runs `dotnet ef database update` himself.
 - Still to do: test on a finished month that hasn't been reviewed yet (a saved review skips all of this).
 
-## Before deploying
+## Deployment
 
-- CORS only allows `http://localhost:3000` (`Program.cs`).
-- `appsettings.json` has a localhost `Frontend:Url`.
-- The database is Azure SQL (`chef-minhh` server, `LightsOffDb`, free offer, auto-pauses). The connection string is in `.env` and logs in with the server admin `CloudSAdec96174` and a password (the server must allow SQL auth, not Entra-only). New IPs need a firewall rule on the server.
+- **App Service** `LightsOff`: Linux, Basic B1, Always On, Australia Southeast, in resource group **`LightsOff_group`**. Startup command `dotnet "Lights Off.dll"` (quoted because of the space). Basic auth publishing is off.
+- **App settings** mirror `.env` (same `__` names), plus `Frontend__Url` = the Vercel address with no trailing slash. They override `appsettings.json`, which keeps the localhost values for local dev.
+- `GET /` returns "Lights Off is running", for a quick health check.
+- Startup document loading is wrapped in try/catch and logs on failure, so a database or OpenAI problem can't stop the API from starting (an unhandled throw there caused a 500.30 once).
+- **Database**: Azure SQL server `chef-minh`, database `LightsOffDatabase`, Basic (DTU) tier so it never pauses, in resource group `LightsOff`. Logs in with the server admin (SQL auth; Entra-only had to be turned off). Firewall: "Allow Azure services" plus Isaac's IP. To do: rotate the admin password (it was pasted in a chat) and give the app its own read/write-only user.
+- **CI/CD**: `.github/workflows/LightsOff.yml` runs on pushes to `master` that touch `lo-backend/**` or the workflow, or by hand (`workflow_dispatch`). It builds `lo-backend/Lights Off.csproj` (no test step until the tests pass) and deploys to the app named in `AZURE_WEBAPP_NAME`.
+  - Login is OIDC through the user-assigned managed identity `lightsoff-github` (resource group `LightsOff`). Its federated credential subject uses GitHub's ID format: `repo:isaacnguyen10711-cpu@261336925/Lights-Off@1425026033:environment:LightsOff_Env`.
+  - The identity has Website Contributor on the App Service only.
+  - GitHub environment `LightsOff_Env` holds `LIGHTSOFF_CLIENT_ID_156F`, `LIGHTSOFF_TENANT_ID_156F` and `LIGHTSOFF_SUBSCRIPTION_ID_156F`.
+- CORS still only allows `http://localhost:3000`. That's fine, because the live frontend reaches the API through the Vercel rewrite, not from the browser.
+- Logs: App Service → App Service logs (File System) → Log stream.
+
+## Google and Facebook sign-in on the live site (to do)
+
+It fails with `redirect_uri_mismatch`: behind the Vercel rewrite, the backend builds the callback with the azurewebsites host, while the correlation and login cookies live on the Vercel domain. Plan:
+
+1. `next.config.ts`: also rewrite `/signin-google` and `/signin-facebook` to the backend.
+2. `Program.cs`: `ForwardedHeadersOptions` with `XForwardedHost | XForwardedProto`, `AllowedHosts` = the Vercel host, KnownProxies/Networks cleared, and `app.UseForwardedHeaders()` early in the pipeline. Then check that `/api/authentication/login?provider=Google` through Vercel redirects with `redirect_uri=https://lights-off-lac.vercel.app/signin-google`. Azure's front end may add its own forwarded host, so test before trusting it.
+3. Isaac adds the Vercel callback URLs in Google Cloud Console and Facebook Developers, keeping the localhost ones.
