@@ -4,7 +4,7 @@ Lights Off is a sleep tracking web application that helps users find out what af
 
 ## Status
 
-In Development
+Live at https://lights-off-lac.vercel.app. Signing in with email works on the live site; Google and Facebook sign-in only work locally for now.
 
 ## Features
 
@@ -79,6 +79,7 @@ In Development
 - TypeScript
 - Tailwind CSS
 - TanStack Query
+- GSAP (animations)
 
 ### Backend
 
@@ -99,6 +100,13 @@ In Development
 - Anthropic Claude API
 - OpenAI Embeddings API (`text-embedding-3-small`)
 
+### Hosting and CI/CD
+
+- Vercel (frontend)
+- Azure App Service on Linux (backend)
+- Azure SQL Database
+- GitHub Actions, which builds and deploys the backend on every push that changes it. It logs in to Azure with OIDC, so no Azure password is stored in GitHub.
+
 ## Getting Started
 
 ### Backend
@@ -110,7 +118,7 @@ In Development
    - `Anthropic__Api__Key`
    - `OpenAI__Api__Key` (for the sleep article embeddings)
    - `Smtp__Server`, `Smtp__Port`, `Smtp__Username`, `Smtp__Password`, `Smtp__SenderName`, `Smtp__SenderEmail` (with Gmail, the password has to be an app password, not your normal one)
-3. Run `dotnet ef database update`, then `dotnet run`. The first run loads the sleep articles into the database.
+2. Run `dotnet ef database update`, then `dotnet run`. The first run loads the sleep articles into the database.
 
 ### Frontend
 
@@ -120,9 +128,17 @@ In Development
    ```
 2. Run `npm install`, then `npm run dev` and open http://localhost:3000.
 
+## Deployment
+
+The browser only ever talks to the Vercel site. Vercel passes every `/api/...` request on to the backend on Azure (a rewrite in `next.config.ts`), so the login cookie belongs to the Vercel site and there's no CORS to set up.
+
+- **Frontend (Vercel):** root directory `lo-frontend`, with one environment variable, `BACKEND_URL`, set to the backend's address (starting with `https://`, no slash at the end). `NEXT_PUBLIC_API_URL` is left unset there, so the pages call `/api` on their own site.
+- **Backend (Azure App Service):** the values from `.env` go into the app's environment variables, plus `Frontend__Url` set to the Vercel address so email links point to the live site.
+- **CI/CD:** `.github/workflows/LightsOff.yml` builds and deploys the backend whenever something in `lo-backend/` changes. It can also be started by hand from the Actions tab.
+
 ## Future Implementations
 
-- Deploy to Azure
+- Google and Facebook sign-in on the live site
 - Send emails from my own domain through Azure Communication Services
 - Backend Tests
 
@@ -130,6 +146,7 @@ In Development
 
 ```text
 Lights-Off/
+├── .github/workflows/     # CI/CD that deploys the backend to Azure
 ├── lo-backend/            # ASP.NET Core Web API
 │   ├── Controllers/       # API endpoints (authentication, sleep logs, sleep coach)
 │   ├── Data/              # Database context
