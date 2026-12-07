@@ -31,6 +31,8 @@ Next.js 16, TypeScript, Tailwind v4, TanStack Query, GSAP.
 - Don't call `new Date()` while a page renders (`cacheComponents` is on). Do it in `useEffect` or after data loads.
 - Fetch with `credentials: "include"`, and check `response.ok` before `.json()`. A 401 means logged out, so send them to `/`.
 - Use `PopUpDialog` for messages that need the user's attention, never `alert()`.
+- No `console.log` or `console.error` in pages: the live site shouldn't print to the browser console. Show the user a message instead, and use `catch {` when the error isn't needed.
+- Known bug: the login page calls `.json()` on any non-ok response, so a 500 (empty body) throws "Unexpected end of JSON input". Only read JSON for the statuses that send it (400, 401).
 - Keep the code junior-readable, and keep Isaac's method and component names.
 - Comments are short and only say what the code does.
 
@@ -51,6 +53,13 @@ The backend blocks logging or editing a night in a past month, from the 2nd of t
 - `canLogSelectedDay` also needs `!isSelectedDayClosed`, and `NightDetailsBox` gets `canEdit={!isSelectedDayClosed}`.
 - On the 1st, two months back still looks open on the dashboard, but the backend blocks it. Known and fine.
 
+## Deployment (Vercel)
+
+- Vercel project with root directory `lo-frontend`, live at `lights-off-lac.vercel.app`. It deploys on every push.
+- Every page has `const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";`. Locally `.env.local` sets it to `https://localhost:7152`. On Vercel it's deliberately not set, so pages call `/api/...` on their own site.
+- `next.config.ts` rewrites `/api/:path*` to `${BACKEND_URL}/api/:path*`, only when `BACKEND_URL` is set (Vercel only). `BACKEND_URL` must start with `https://` and have no trailing slash, or the build fails with "Invalid rewrite".
+- Changing a Vercel environment variable needs a redeploy before it applies.
+
 ## Data (TanStack Query)
 
 - Query keys in use: `["me"]`, `["latest-log"]`, `["sleepLogs", year, month]`, `["monthly-review", year, month]`, `["coach-feedback", id]`.
@@ -61,6 +70,6 @@ The backend blocks logging or editing a night in a past month, from the 2nd of t
 
 - Use `useGSAP` from `@gsap/react` with refs, and `gsap.registerPlugin(useGSAP)` at the top of the file.
 - Only animate things appearing (popup, home boxes, calendar days, picked night). Hovers stay CSS.
-- Start every animation with `if (prefersReducedMotion()) return;` from `components/motion.ts`.
+- Start every animation with `if (prefersReducedMotion()) return;` from `components/motion.ts`, and also return when the target is null or has no children, or GSAP prints a "target not found" warning.
 - Use `revertOnUpdate: true` when the animation re-runs on a dependency change, so it never starts from a half-finished state.
 - Keep it to one `gsap.from` per element with `autoAlpha`, `y` or `scale`, a duration of about 0.3–0.6s and `power2.out`.
