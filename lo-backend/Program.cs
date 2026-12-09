@@ -9,6 +9,7 @@ using System.Security.Claims;
 using Lights_Off.Services.EmailService;
 using Lights_Off.Services.OpenAIEmbeddingService;
 using OpenAI.Embeddings;
+using Microsoft.AspNetCore.HttpOverrides;
 
 // load secrets from .env into environment variables (does nothing if there's no .env, like on azure)
 DotNetEnv.Env.Load();
@@ -133,7 +134,21 @@ builder.Services.AddCors(options =>
               .AllowCredentials());
 });
 
+// vercel tells us the real site in a header, so use that when building the google/facebook return address
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedHost | ForwardedHeaders.XForwardedProto;
+    // only trust it if it says our vercel site
+    options.AllowedHosts.Add("lights-off-lac.vercel.app");
+    // we don't know vercel's IP addresses, so don't filter by IP
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
 var app = builder.Build();
+
+// has to run first so everything after sees the vercel address
+app.UseForwardedHeaders();
 
 using (var scope = app.Services.CreateScope())
 {
