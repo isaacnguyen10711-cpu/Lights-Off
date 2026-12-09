@@ -24,7 +24,7 @@ ASP.NET Core 10 API with EF Core on SQL Server, ASP.NET Identity with cookies, G
 
 ## Identity
 
-- `RequireConfirmedEmail` is on. Google accounts are set to `EmailConfirmed = true`. Facebook login was removed on purpose: Meta only lets other people use it once the app is published, which needs a privacy policy and data deletion page.
+- `RequireConfirmedEmail` is on. Google accounts are set to `EmailConfirmed = true`. Facebook login was removed on purpose (Meta only lets other people use it once the app is published, which needs a privacy policy and data deletion page).
 - `/login` returns 401 with `detail` set to `Failed`, `NotAllowed` (email not confirmed) or `LockedOut`. The frontend shows a different message for each.
 - `/register` returns a 400 ValidationProblem. The keys of its `errors` dictionary are Identity error codes (`DuplicateUserName`, `PasswordTooShort` and so on).
 - `forgotPassword` always returns 200 and only emails confirmed users.
@@ -67,12 +67,12 @@ A knowledge base of trusted sleep articles, searched using the month's results, 
 - CORS still only allows `http://localhost:3000`. That's fine, because the live frontend reaches the API through the Vercel rewrite, not from the browser.
 - Logs: App Service → App Service logs (File System) → Log stream.
 
-## Google sign-in on the live site (needs testing)
+## Google sign-in on the live site (works)
 
-Behind the Vercel rewrite the backend used to build the callback with the azurewebsites host, while the correlation and login cookies live on the Vercel domain, so Google said `redirect_uri_mismatch`. The fix is pushed:
+Behind the Vercel rewrite the backend used to build the callback with the azurewebsites host, while the correlation and login cookies live on the Vercel domain, so Google said `redirect_uri_mismatch`. The fix:
 
 1. `next.config.ts` also rewrites `/signin-google` to the backend.
 2. `Program.cs` has `ForwardedHeadersOptions` with `XForwardedHost | XForwardedProto`, `AllowedHosts` = the Vercel host, KnownIPNetworks/KnownProxies cleared, and `app.UseForwardedHeaders()` right after `Build()`. Locally there's no forwarded header, so nothing changes.
 3. Isaac added `https://lights-off-lac.vercel.app/signin-google` (and the origin) in Google Cloud Console, keeping the localhost ones.
 
-Still to check: `/api/authentication/login?provider=Google` through Vercel redirects with `redirect_uri=https://lights-off-lac.vercel.app/signin-google`, and the Google consent screen is "In production", not "Testing" (Testing only lets listed test users in).
+Tested on 2026-12-09: through Vercel the login redirects with `redirect_uri=https://lights-off-lac.vercel.app/signin-google` and Google sign-in works on the live site. The Google consent screen must stay "In production" ("Testing" only lets listed test users in).
