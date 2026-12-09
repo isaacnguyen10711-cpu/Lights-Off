@@ -4,12 +4,12 @@ Lights Off is a sleep tracking web application that helps users find out what af
 
 ## Status
 
-Live at https://lights-off-lac.vercel.app. Signing in with email works on the live site; Google and Facebook sign-in only work locally for now.
+Live at https://lights-off-lac.vercel.app. Signing in with email works on the live site; Google sign-in only works locally for now.
 
 ## Features
 
-- Sign up and log in with email and password, Google or Facebook
-- Confirm your email before your first login (Google and Facebook accounts skip this), and get a new link if the first one went missing
+- Sign up and log in with email and password, or Google
+- Confirm your email before your first login (Google accounts skip this), and get a new link if the first one went missing
 - Reset your password by email if you forget it
 - Log a night of sleep, with optional factors like caffeine, exercise and stress
 - See your latest night on the home page
@@ -88,7 +88,7 @@ Live at https://lights-off-lac.vercel.app. Signing in with email works on the li
 - Entity Framework Core
 - SQL Server
 - ASP.NET Core Identity (cookie authentication)
-- Google and Facebook OAuth
+- Google OAuth
 - MailKit (sending emails over SMTP)
 
 ### Testing
@@ -114,7 +114,6 @@ Live at https://lights-off-lac.vercel.app. Signing in with email works on the li
 1. Open `lo-backend`, copy `.env.example` to `.env` and fill in the values:
    - `ConnectionStrings__DefaultConnection` (your SQL Server connection string)
    - `Authentication__Google__ClientId`, `Authentication__Google__ClientSecret`
-   - `Authentication__Facebook__AppId`, `Authentication__Facebook__AppSecret`
    - `Anthropic__Api__Key`
    - `OpenAI__Api__Key` (for the sleep article embeddings)
    - `Smtp__Server`, `Smtp__Port`, `Smtp__Username`, `Smtp__Password`, `Smtp__SenderName`, `Smtp__SenderEmail` (with Gmail, the password has to be an app password, not your normal one)
@@ -138,7 +137,7 @@ The browser only ever talks to the Vercel site. Vercel passes every `/api/...` r
 
 ## Future Implementations
 
-- Google and Facebook sign-in on the live site
+- Google sign-in on the live site
 - Send emails from my own domain through Azure Communication Services
 - Backend Tests
 
