@@ -4,7 +4,7 @@ Lights Off is a sleep tracking web application that helps users find out what af
 
 ## Status
 
-Live at https://lights-off-lac.vercel.app. Signing in with email works on the live site; Google sign-in only works locally for now.
+Live at https://lights-off-lac.vercel.app. Sign in with email or Google.
 
 ## Features
 
@@ -137,7 +137,6 @@ The browser only ever talks to the Vercel site. Vercel passes every `/api/...` r
 
 ## Future Implementations
 
-- Google sign-in on the live site
 - Send emails from my own domain through Azure Communication Services
 - Backend Tests
 
