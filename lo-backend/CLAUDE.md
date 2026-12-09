@@ -51,7 +51,7 @@ A knowledge base of trusted sleep articles, searched using the month's results, 
 - **Ingestion** (`DocumentLoader.cs`): runs at startup in `Program.cs`. Splits each file into paragraph-based chunks of up to ~1000 characters (never splits a paragraph), embeds them and saves them. Skips a file if its `SourceTitle` is already stored.
 - **Monthly review**: `GetMonthSummary` asks Claude for an under-70-word summary of the month's problems, habits, goals and any standout nights (query rewriting). If that gets refused or comes back empty, it searches with the whole month's message instead. The top chunks go after the nights under a "Sleep info to base your tips on:" header. `MonthlyPrompt` tells Claude to base its tips on them but **not** to mention or name the sources.
 - Migrations aren't applied at startup. Isaac runs `dotnet ef database update` himself.
-- Still to do: test on a finished month that hasn't been reviewed yet (a saved review skips all of this).
+- Tested on a real finished month (2026-12-09) and working. A saved review skips all of this, so to test again, delete that month's row from `MonthlyReviews` first.
 
 ## Deployment
 
