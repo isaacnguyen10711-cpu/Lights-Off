@@ -42,7 +42,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 });
 
-// Google + Facebook, added on top of Identity
+// Google, added on top of Identity
 builder.Services.AddAuthentication()
     .AddGoogle(googleOptions =>
     {
@@ -50,20 +50,6 @@ builder.Services.AddAuthentication()
         googleOptions.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"]!;
         googleOptions.SignInScheme = IdentityConstants.ExternalScheme;
         googleOptions.Events.OnRemoteFailure = context =>
-        {
-            // they cancelled or it failed on the provider's side, so send them back to the login page
-            context.Response.Redirect(builder.Configuration["Frontend:Url"] + "/?error=login-cancelled");
-            // stops ASP.NET showing its own error page
-            context.HandleResponse();
-            return Task.CompletedTask;
-        };
-    })
-    .AddFacebook(facebookOptions =>
-    {
-        facebookOptions.AppId = builder.Configuration["Authentication:Facebook:AppId"]!;
-        facebookOptions.AppSecret = builder.Configuration["Authentication:Facebook:AppSecret"]!;
-        facebookOptions.SignInScheme = IdentityConstants.ExternalScheme;
-        facebookOptions.Events.OnRemoteFailure = context =>
         {
             // they cancelled or it failed on the provider's side, so send them back to the login page
             context.Response.Redirect(builder.Configuration["Frontend:Url"] + "/?error=login-cancelled");
@@ -134,7 +120,7 @@ builder.Services.AddCors(options =>
               .AllowCredentials());
 });
 
-// vercel tells us the real site in a header, so use that when building the google/facebook return address
+// vercel tells us the real site in a header, so use that when building the google return address
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedHost | ForwardedHeaders.XForwardedProto;

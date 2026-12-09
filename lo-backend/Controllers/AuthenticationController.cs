@@ -30,12 +30,12 @@ namespace Lights_Off.Controllers
         [HttpGet("login")]
         public IActionResult Login([FromQuery] string? provider)
         {
-            if (provider != "Google" && provider != "Facebook")
+            if (provider != "Google")
             {
-                return BadRequest("Invalid provider. Only 'Google' and 'Facebook' are supported.");
+                return BadRequest("Invalid provider. Only 'Google' is supported.");
             }
 
-            // Redirect to the chosen provider (Google or Facebook) to log in
+            // Redirect to Google to log in
             var redirectUrl = "/api/authentication/callback";
             var properties = _signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl);
             return Challenge(properties, provider);
@@ -66,7 +66,7 @@ namespace Lights_Off.Controllers
                     UserName = email ?? $"{userInfo.LoginProvider}_{userInfo.ProviderKey}",
                     Email = email,
                     DisplayName = displayName,
-                    // google/facebook already checked who they are, and phone sign ups have no email to confirm anyway
+                    // google already checked their email, so no need to confirm it again
                     EmailConfirmed = true,
                 };
 
@@ -74,7 +74,6 @@ namespace Lights_Off.Controllers
                 if (!response.Succeeded)
                 {
                     // their email already has an account (made with another sign in method)
-                    // email can be null, e.g. Facebook accounts made with a phone number
                     if (email != null && await _userManager.FindByEmailAsync(email) != null)
                     {
                         return Redirect(_configuration["Frontend:Url"] + "/?error=email-taken");
@@ -118,7 +117,7 @@ namespace Lights_Off.Controllers
                 user.UserName,
                 user.DisplayName,
                 user.SleepGoals,
-                // google and facebook users have no password, so the profile page hides "change password" for them
+                // google users have no password, so the profile page hides "change password" for them
                 HasPassword = await _userManager.HasPasswordAsync(user)
             });
         }
@@ -157,7 +156,7 @@ namespace Lights_Off.Controllers
         }
 
         // deletes the account for good. their sleep logs, monthly reviews and
-        // google/facebook links are set to cascade, so the database removes those too
+        // google links are set to cascade, so the database removes those too
         [Authorize]
         [HttpDelete("me")]
         public async Task<IActionResult> DeleteCurrentUser()
