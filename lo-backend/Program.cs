@@ -8,7 +8,6 @@ using System.Threading.RateLimiting;
 using System.Security.Claims;
 using Lights_Off.Services.EmailService;
 using Lights_Off.Services.OpenAIEmbeddingService;
-using OpenAI;
 using OpenAI.Embeddings;
 
 // load secrets from .env into environment variables (does nothing if there's no .env, like on azure)
