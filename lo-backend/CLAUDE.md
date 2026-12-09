@@ -1,6 +1,6 @@
 # Backend (lo-backend)
 
-ASP.NET Core 10 API with EF Core on SQL Server, ASP.NET Identity with cookies, Google and Facebook login, a Claude sleep coach and a MailKit mailer. Tests live in `../lo-backend.Tests/` (xUnit).
+ASP.NET Core 10 API with EF Core on SQL Server, ASP.NET Identity with cookies, Google login, a Claude sleep coach and a MailKit mailer. Tests live in `../lo-backend.Tests/` (xUnit).
 
 ## Rules
 
@@ -11,7 +11,7 @@ ASP.NET Core 10 API with EF Core on SQL Server, ASP.NET Identity with cookies, G
 ## Endpoints
 
 - `/api/identity/*`: `MapIdentityApi<User>()` (register, login, confirmEmail, resendConfirmationEmail, forgotPassword, resetPassword).
-- `/api/authentication`: `login` and `callback` (Google/Facebook), `GET/PUT/DELETE me`, `logout`.
+- `/api/authentication`: `login` and `callback` (Google), `GET/PUT/DELETE me`, `logout`.
 - `/api/sleeplogs`: `GET ?year=&month=` (logs plus month averages), `GET {id}`, `GET latest-log`, `POST` (409 if that day is already logged), `PUT {id}` (only the times and habits change, never the date).
 
 ## Locked months
@@ -24,7 +24,7 @@ ASP.NET Core 10 API with EF Core on SQL Server, ASP.NET Identity with cookies, G
 
 ## Identity
 
-- `RequireConfirmedEmail` is on. Google and Facebook accounts are set to `EmailConfirmed = true`.
+- `RequireConfirmedEmail` is on. Google accounts are set to `EmailConfirmed = true`. Facebook login was removed on purpose: Meta only lets other people use it once the app is published, which needs a privacy policy and data deletion page.
 - `/login` returns 401 with `detail` set to `Failed`, `NotAllowed` (email not confirmed) or `LockedOut`. The frontend shows a different message for each.
 - `/register` returns a 400 ValidationProblem. The keys of its `errors` dictionary are Identity error codes (`DuplicateUserName`, `PasswordTooShort` and so on).
 - `forgotPassword` always returns 200 and only emails confirmed users.
@@ -67,10 +67,12 @@ A knowledge base of trusted sleep articles, searched using the month's results, 
 - CORS still only allows `http://localhost:3000`. That's fine, because the live frontend reaches the API through the Vercel rewrite, not from the browser.
 - Logs: App Service → App Service logs (File System) → Log stream.
 
-## Google and Facebook sign-in on the live site (to do)
+## Google sign-in on the live site (needs testing)
 
-It fails with `redirect_uri_mismatch`: behind the Vercel rewrite, the backend builds the callback with the azurewebsites host, while the correlation and login cookies live on the Vercel domain. Plan:
+Behind the Vercel rewrite the backend used to build the callback with the azurewebsites host, while the correlation and login cookies live on the Vercel domain, so Google said `redirect_uri_mismatch`. The fix is pushed:
 
-1. `next.config.ts`: also rewrite `/signin-google` and `/signin-facebook` to the backend.
-2. `Program.cs`: `ForwardedHeadersOptions` with `XForwardedHost | XForwardedProto`, `AllowedHosts` = the Vercel host, KnownProxies/Networks cleared, and `app.UseForwardedHeaders()` early in the pipeline. Then check that `/api/authentication/login?provider=Google` through Vercel redirects with `redirect_uri=https://lights-off-lac.vercel.app/signin-google`. Azure's front end may add its own forwarded host, so test before trusting it.
-3. Isaac adds the Vercel callback URLs in Google Cloud Console and Facebook Developers, keeping the localhost ones.
+1. `next.config.ts` also rewrites `/signin-google` to the backend.
+2. `Program.cs` has `ForwardedHeadersOptions` with `XForwardedHost | XForwardedProto`, `AllowedHosts` = the Vercel host, KnownIPNetworks/KnownProxies cleared, and `app.UseForwardedHeaders()` right after `Build()`. Locally there's no forwarded header, so nothing changes.
+3. Isaac added `https://lights-off-lac.vercel.app/signin-google` (and the origin) in Google Cloud Console, keeping the localhost ones.
+
+Still to check: `/api/authentication/login?provider=Google` through Vercel redirects with `redirect_uri=https://lights-off-lac.vercel.app/signin-google`, and the Google consent screen is "In production", not "Testing" (Testing only lets listed test users in).

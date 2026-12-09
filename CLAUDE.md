@@ -18,7 +18,7 @@ Start Claude Code from this root folder, even for backend-only or frontend-only 
 
 ## Where it's up to
 
-Done: email/Google/Facebook login, email confirmation, forgot/reset password, logging and editing nights (from the calendar, this month only), locked past months (from the 2nd of the new month, so monthly reviews never go stale), home page, dashboard calendar with month review, profile with sleep goals, AI coach, GSAP animations, deployment (live at https://lights-off-lac.vercel.app).
+Done: email/Google login, email confirmation, forgot/reset password, logging and editing nights (from the calendar, this month only), locked past months (from the 2nd of the new month, so monthly reviews never go stale), home page, dashboard calendar with month review, profile with sleep goals, AI coach, GSAP animations, deployment (live at https://lights-off-lac.vercel.app).
 
 ## Deployment
 
@@ -29,7 +29,7 @@ Done: email/Google/Facebook login, email confirmation, forgot/reset password, lo
 
 Next, in order:
 
-1. Google and Facebook sign-in on the live site (plan in `lo-backend/CLAUDE.md`).
+1. Google sign-in on the live site: code is pushed, still needs testing (see `lo-backend/CLAUDE.md`). Facebook login was removed on purpose (it needed a published Meta app with a privacy policy).
 2. Finish RAG for the monthly review. It's built and wired in; it still needs testing on a finished month that hasn't been reviewed yet.
 3. Send emails from Isaac's own domain through Azure Communication Services. Gmail SMTP caps daily sends.
 4. Backend tests. `GetSleepLogs_ReturnsOk` fails with 401, most likely because the test user never confirms their email.

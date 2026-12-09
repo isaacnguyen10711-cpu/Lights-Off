@@ -26,13 +26,13 @@ Wearables measure sleep automatically; Lights Off focuses on explaining why, usi
 
 - Logging happens once a day, in the morning, after waking up.
 - A log belongs to the day the user woke up.
-- Users sign in with email and password, Google, or Facebook (one account can link several).
+- Users sign in with email and password, or Google.
 - The dashboard shows last night's feedback, a monthly calendar (each day shows hours slept, coloured by quality), month stats, and full details when a day is selected.
 - A monthly AI review unlocks after each month ends.
 
 ## Capabilities and Constraints
 
-- Built: login (Identity cookies, Google, Facebook), create/read/edit sleep logs (no delete), last-night AI feedback, monthly AI review (Claude API).
+- Built: login (Identity cookies, Google), create/read/edit sleep logs (no delete), last-night AI feedback, monthly AI review (Claude API).
 - Sleep logs cannot be deleted; deleting the account removes them.
 - Not built yet: the frontend, the calendar/stats endpoint, password reset emails, deployment (AWS).
 
