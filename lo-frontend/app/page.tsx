@@ -17,7 +17,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 const socialStyles =
   "flex h-12 md:h-11 xl:h-12 flex-1 items-center justify-center gap-3 md:gap-2 xl:gap-3 rounded-xl border border-line bg-field text-base md:text-sm xl:text-base font-semibold transition duration-300 hover:-translate-y-1 hover:border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-strong";
 
-// the backend sends Google/Facebook login errors back as ?error=<code>.
+// the backend sends Google login errors back as ?error=<code>.
 // we only show our own messages, never text from the url
 const errorMessages: Record<string, string> = {
   "login-cancelled": "Sign in was cancelled.",
@@ -71,10 +71,10 @@ export default function SignInPage() {
   }, [user, router]);
 
   useEffect(() => {
-    // show a message if Google/Facebook login sent us back with an error
+    // show a message if Google login sent us back with an error
     const error = new URLSearchParams(window.location.search).get("error");
     if (error && errorMessages[error]) {
-      // only runs once when google/facebook sends us back with ?error=, so the extra render is fine
+      // only runs once when google sends us back with ?error=, so the extra render is fine
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setErrorMessage(errorMessages[error]);
       // clear ?error from the url so the message doesn't pop up again on reload
@@ -202,7 +202,7 @@ export default function SignInPage() {
               Sign in to log last night&rsquo;s sleep.
             </p>
 
-            {/* wrong password, google/facebook problems, resend failing. each on its own line */}
+            {/* wrong password, google problems, resend failing. each on its own line */}
             {errorMessage && (
               <p className="mt-2 whitespace-pre-line text-sm text-red-500">
                 {errorMessage}
@@ -253,15 +253,11 @@ export default function SignInPage() {
               <span className="h-px flex-1 bg-muted" />
             </div>
 
-            {/* these go straight to the backend, which sends the user to Google or Facebook */}
+            {/* goes straight to the backend, which sends the user to Google */}
             <div className="flex gap-3 md:gap-2 xl:gap-3">
               <a href={`${API_URL}/api/authentication/login?provider=Google`} className={socialStyles}>
                 <Image src="/icons/google.svg" alt="" width={20} height={20} />
                 Google
-              </a>
-              <a href={`${API_URL}/api/authentication/login?provider=Facebook`} className={socialStyles}>
-                <Image src="/icons/facebook.svg" alt="" width={20} height={20} />
-                Facebook
               </a>
             </div>
           </div>

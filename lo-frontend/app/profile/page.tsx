@@ -246,7 +246,7 @@ export default function ProfilePage() {
             </Link>
           )}
 
-          {/* everyone can delete their account, google and facebook users too */}
+          {/* everyone can delete their account, google users too */}
           <button type="button" className={`${secondaryButtonStyles} bg-red-900 md:flex-1`} onClick={() => setShowDeleteDialog(true)}>
             Delete account
           </button>

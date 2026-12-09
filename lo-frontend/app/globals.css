@@ -4,7 +4,7 @@
 @theme {
   --color-night: #050608; /* page background, almost black */
   --color-navy: #0e1b3a; /* the glow behind the clock and the text on the sign in button */
-  --color-field: #081329; /* inside of the input boxes and Google/Facebook buttons */
+  --color-field: #081329; /* inside of the input boxes and Google button */
   --color-line: #4d6bb3; /* borders around inputs and buttons, and text highlight */
   --color-strong: #f4f6fb; /* main text, headings and the sign in button */
   --color-muted: #a6b3d3; /* less important text, like labels, small descriptions and hints in empty inputs */

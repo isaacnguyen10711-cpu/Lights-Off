@@ -19,14 +19,10 @@ const nextConfig: NextConfig = {
         source: "/api/:path*",
         destination: `${process.env.BACKEND_URL}/api/:path*`,
       },
-      // google and facebook send the user back here after login, so pass it to azure too
+      // google sends the user back here after login, so pass it to azure too
       {
         source: "/signin-google",
         destination: `${process.env.BACKEND_URL}/signin-google`,
-      },
-      {
-        source: "/signin-facebook",
-        destination: `${process.env.BACKEND_URL}/signin-facebook`,
       },
     ];
   },
