@@ -67,7 +67,7 @@ A knowledge base of trusted sleep articles, searched using the month's results, 
 - `GET /` returns "Lights Off is running", for a quick health check.
 - Startup document loading is wrapped in try/catch and logs on failure, so a database or OpenAI problem can't stop the API from starting.
 - CORS only allows `http://localhost:3000` (local dev). That's fine live, because there the frontend and backend share one address through `vercel.json`.
-- **Old Azure setup** (App Service `LightsOff` in `LightsOff_group`, Azure SQL `chef-minh/LightsOffDatabase` and identity `lightsoff-github` in `LightsOff`): no longer used. Stop the App Service and delete the resources one at a time (never the whole resource group). The old Azure SQL data was not moved to Neon.
+- **Old Azure setup** (App Service, Azure SQL and the GitHub identity) and the two old Vercel projects were deleted on 2026-12-12. The old Azure SQL data was not moved to Neon.
 
 ## Google sign-in on the live site (works)
 
