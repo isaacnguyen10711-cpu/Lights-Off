@@ -58,7 +58,7 @@ A knowledge base of trusted sleep articles, searched using the month's results, 
 - **Backend**: the `backend` service in the root `vercel.json` (Vercel Services, `runtime: "container"`), in the same Vercel project as the frontend. Vercel builds `Dockerfile` on every push, so there's no GitHub Actions workflow any more (the Azure one was deleted). `/api/*` and `/signin-google` are rewritten to it, and the service gets the original path.
 - Because frontend and backend share one address, the `ForwardedHeaders` setup isn't strictly needed any more; it's kept as a harmless safety net.
 - **Dockerfile**: multi-stage. The SDK image restores (csproj copied first for layer caching) and publishes; the `aspnet` runtime image runs `dotnet "Lights Off.dll"` on port 80, which Vercel uses by default. `.dockerignore` keeps `.env`, `bin/` and `obj/` out of the image.
-- **Local Docker**: `docker-compose.yml` in the repo root runs `backend` (`8080:80`, `lo-backend/.env` as `env_file`) and `frontend` (`3000:3000`, built with `BACKEND_URL=http://backend:80` so its rewrites reach the backend container by service name). Run `docker compose up --build` from the root, then open `localhost:3000`. It's local only; Vercel doesn't use it. Google sign-in doesn't work in compose (the backend sees `backend:80` as its host).
+- **Local Docker**: `docker-compose.yml` in the repo root runs `backend` (`8080:80`, `lo-backend/.env` as `env_file`) and `frontend` (`3000:3000`, built with `NEXT_PUBLIC_API_URL=http://localhost:8080`, so the browser calls the backend container directly, like `npm run dev` does with `localhost:7152`; CORS allows `localhost:3000`). Run `docker compose up --build` from the root, then open `localhost:3000`. It's local only; Vercel doesn't use it. Google sign-in doesn't work in compose (`http://localhost:8080/signin-google` isn't registered with Google).
 - The Npgsql log line `libgssapi_krb5.so.2: cannot open shared object file` in the container is harmless (it's for Kerberos login, which we don't use).
 - **Env vars** in the backend Vercel project mirror `.env` (same `__` names), plus `Frontend__Url` = the frontend address with no trailing slash. They override `appsettings.json`, which keeps the localhost values for local dev.
 - Vercel runs the container as Functions, so it sleeps when idle and cold starts on the next request (.NET start plus the document check).
@@ -66,14 +66,14 @@ A knowledge base of trusted sleep articles, searched using the month's results, 
 - **Database**: Postgres on **Neon** (`UseNpgsql` with `EnableRetryOnFailure`, since Neon also sleeps when idle). The SQL Server migrations were replaced by one Postgres migration. Neon accepts connections from any IP with the password over SSL, so there's no firewall to manage.
 - `GET /` returns "Lights Off is running", for a quick health check.
 - Startup document loading is wrapped in try/catch and logs on failure, so a database or OpenAI problem can't stop the API from starting.
-- CORS still only allows `http://localhost:3000`. That's fine, because the live frontend reaches the API through the Vercel rewrite, not from the browser.
+- CORS only allows `http://localhost:3000` (local dev and Docker Compose). That's fine live, because there the frontend and backend share one address through `vercel.json`.
 - **Old Azure setup** (App Service `LightsOff` in `LightsOff_group`, Azure SQL `chef-minh/LightsOffDatabase` and identity `lightsoff-github` in `LightsOff`): stop the App Service once the Vercel backend works, and delete the resources one at a time later. The old Azure SQL data doesn't move to Neon by itself.
 
 ## Google sign-in on the live site (works)
 
 Behind the Vercel rewrite the backend used to build the callback with its own (then Azure) host, while the correlation and login cookies live on the Vercel domain, so Google said `redirect_uri_mismatch`. The fix:
 
-1. `next.config.ts` also rewrites `/signin-google` to the backend.
+1. `/signin-google` is rewritten to the backend (now in `vercel.json`; it was in `next.config.ts` before Services).
 2. `Program.cs` has `ForwardedHeadersOptions` with `XForwardedHost | XForwardedProto`, `AllowedHosts` = the Vercel host, KnownIPNetworks/KnownProxies cleared, and `app.UseForwardedHeaders()` right after `Build()`. Locally there's no forwarded header, so nothing changes.
 3. Isaac added `https://lights-off-lac.vercel.app/signin-google` (and the origin) in Google Cloud Console, keeping the localhost ones.
 

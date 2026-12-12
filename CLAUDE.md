@@ -29,6 +29,6 @@ Done: email/Google login (Google works on the live site too), email confirmation
 
 Next, in order:
 
-1. Finish the move: run `dotnet ef database update` on Neon (the `DataProtectionKeys` table was missing on 2026-12-12), point the existing frontend Vercel project at the repo root so it uses `vercel.json`, add the backend env vars there and remove `BACKEND_URL`, retest login and Google, then stop the Azure App Service.
+1. Finish the move: run `dotnet ef database update` on Neon (the `DataProtectionKeys` table was missing on 2026-12-12), point the existing frontend Vercel project at the repo root so it uses `vercel.json`, add the backend env vars there and delete `BACKEND_URL`, retest login and Google, then stop the Azure App Service.
 2. Send emails from Isaac's own domain instead of Gmail SMTP, which caps daily sends.
 3. Backend tests. `GetSleepLogs_ReturnsOk` fails with 401, most likely because the test user never confirms their email.
