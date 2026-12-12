@@ -22,7 +22,7 @@ Done: email/Google login (Google works on the live site too), email confirmation
 
 ## Deployment
 
-- One Vercel project (`lights-off-lac.vercel.app`) using Services in the root `vercel.json`: the frontend as normal Next.js and the backend as a container from `lo-backend/Dockerfile`. Database on Neon Postgres. Vercel deploys on every push; there is no GitHub Actions workflow. `docker-compose.yml` runs both locally. Details in each folder's CLAUDE.md.
+- One Vercel project (`lights-off-lac.vercel.app`) using Services in the root `vercel.json`: the frontend as normal Next.js and the backend as a container from `lo-backend/Dockerfile`. Database on Neon Postgres. Vercel deploys on every push; there is no GitHub Actions workflow. `docker-compose.yml` runs the backend locally. Details in each folder's CLAUDE.md.
 - The browser only talks to one address: `vercel.json` rewrites `/api/*` and `/signin-google` to the backend service, so cookies are same-site and CORS isn't needed.
 - Isaac runs all Vercel, Neon and Azure portal steps himself. Give him the clicks or commands; don't run infra changes for him.
 - Never delete a whole resource group. Delete resources one at a time from their own page (a resource group delete once took the database with it).

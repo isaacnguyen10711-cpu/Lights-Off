@@ -117,7 +117,7 @@ Live at https://lights-off-lac.vercel.app. Sign in with email or Google.
    - `OpenAI__Api__Key` (for the sleep article embeddings)
    - `Smtp__Server`, `Smtp__Port`, `Smtp__Username`, `Smtp__Password`, `Smtp__SenderName`, `Smtp__SenderEmail` (with Gmail, the password has to be an app password, not your normal one)
 2. Run `dotnet ef database update`, then `dotnet run`. The first run loads the sleep articles into the database.
-3. Or run the whole app in Docker instead: from the repo root, run `docker compose up --build` and open http://localhost:3000 (the backend is also on http://localhost:8080). Stop it with `docker compose down`. Google sign-in only works with the normal `dotnet run` setup.
+3. Or run the backend in Docker instead: from the repo root, run `docker compose up --build` and the API is on http://localhost:8080 (set `NEXT_PUBLIC_API_URL=http://localhost:8080` in the frontend's `.env.local` to use it). Stop it with `docker compose down`. Google sign-in only works with the normal `dotnet run` setup.
 
 ### Frontend
 
@@ -155,12 +155,11 @@ Lights-Off/
 │   └── Program.cs         # App setup
 ├── lo-backend.Tests/      # Backend tests
 ├── lo-frontend/           # Next.js frontend
-│   ├── Dockerfile         # Builds the frontend image for running it in Docker locally
 │   ├── app/               # Pages (login, register, confirm-email, forgot-password, reset-password, home, log, update-log, dashboard, profile, change-password)
 │   ├── components/        # Shared UI pieces and styles, plus a folder for each page's own pieces
 │   ├── public/images/     # Screenshots for this README
 │   └── type.ts            # TypeScript types for props and API data
-├── docker-compose.yml     # Runs the frontend and backend together in Docker locally
+├── docker-compose.yml     # Runs the backend in Docker locally
 ├── vercel.json            # Vercel Services: one project for the frontend and the backend container
 └── README.md
 ```

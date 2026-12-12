@@ -55,10 +55,9 @@ The backend blocks logging or editing a night in a past month, from the 2nd of t
 
 ## Deployment (Vercel)
 
-- The `frontend` service in the root `vercel.json` (Vercel Services), built as normal Next.js (not a container, so it keeps Vercel's caching and prefetching). Live at `lights-off-lac.vercel.app`. It deploys on every push.
+- The `frontend` service in the root `vercel.json` (Vercel Services, `"framework": "nextjs"`), built as normal Next.js, not a container, so it keeps Vercel's caching and prefetching. There's no frontend Dockerfile. Live at `lights-off-lac.vercel.app`. It deploys on every push.
 - Every page has `const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";`. Locally `.env.local` sets it to `https://localhost:7152`. On Vercel it's deliberately not set, so pages call `/api/...` on their own site and `vercel.json` sends them to the backend service.
 - `next.config.ts` has no rewrites any more: `vercel.json` routes `/api` and `/signin-google` live.
-- **Docker (local only)**: `lo-frontend/Dockerfile` takes `NEXT_PUBLIC_API_URL` as a build arg (it gets baked into the browser code at build time; docker compose passes `http://localhost:8080`). It's multi-stage (npm install, then `next build` with `STANDALONE=true` so `next.config.ts` sets `output: "standalone"`, then only `.next/standalone`, `.next/static` and `public` go into a small Node image running `node server.js` on port 3000). It uses `npm install`, not `npm ci`, because `npm ci` fails on a known npm bug with Tailwind's optional wasm packages ("Missing: @emnapi/... from lock file").
 - Changing a Vercel environment variable needs a redeploy before it applies.
 
 ## Data (TanStack Query)
