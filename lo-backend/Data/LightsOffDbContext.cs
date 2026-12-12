@@ -2,13 +2,16 @@
 using Lights_Off.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 namespace Lights_Off.Data
 {
-    public class LightsOffDbContext : IdentityDbContext<User, IdentityRole<int>, int >
+    public class LightsOffDbContext : IdentityDbContext<User, IdentityRole<int>, int >, IDataProtectionKeyContext
     {
         public LightsOffDbContext(DbContextOptions<LightsOffDbContext> options) : base(options)
         {
         }
+        // the keys that encrypt login cookies (see AddDataProtection in Program.cs)
+        public DbSet<DataProtectionKey> DataProtectionKeys { get; set; } = null!;
         public DbSet<SleepLog> SleepLogs { get; set; } = null!;
         public DbSet<MonthlyReview> MonthlyReviews { get; set; } = null!;
         public DbSet<KnowledgeChunk> KnowledgeChunks { get; set; } = null!;

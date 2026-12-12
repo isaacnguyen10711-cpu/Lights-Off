@@ -10,6 +10,7 @@ using Lights_Off.Services.EmailService;
 using Lights_Off.Services.OpenAIEmbeddingService;
 using OpenAI.Embeddings;
 using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.DataProtection;
 
 // load secrets from .env into environment variables (does nothing if there's no .env, like on azure)
 DotNetEnv.Env.Load();
@@ -130,6 +131,11 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     options.KnownIPNetworks.Clear();
     options.KnownProxies.Clear();
 });
+
+// keep the login cookie keys in the database. vercel restarts the container
+// when it wakes up, and new keys would log everyone out
+builder.Services.AddDataProtection()
+    .PersistKeysToDbContext<LightsOffDbContext>();
 
 var app = builder.Build();
 
