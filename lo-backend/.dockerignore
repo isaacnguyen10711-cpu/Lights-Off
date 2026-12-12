@@ -1,0 +1,12 @@
+# build output gets made fresh inside docker
+bin/
+obj/
+
+# secrets never go in the image, vercel gives them as env vars
+.env
+
+# not needed to run the app
+*.user
+*.http
+CLAUDE.md
+PRODUCT.md
