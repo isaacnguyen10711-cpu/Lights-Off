@@ -79,7 +79,7 @@ Live at https://lights-off-five.vercel.app. Sign in with email or Google.
 - TypeScript
 - Tailwind CSS
 - TanStack Query
-- GSAP (animations)
+- Motion (animations)
 
 ### Backend
 

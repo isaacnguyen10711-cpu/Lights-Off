@@ -1,6 +1,6 @@
 # Lights Off frontend
 
-Next.js 16, TypeScript, Tailwind v4, TanStack Query, GSAP.
+Next.js 16, TypeScript, Tailwind v4, TanStack Query, Motion.
 
 @AGENTS.md
 
@@ -66,10 +66,11 @@ The backend blocks logging or editing a night in a past month, from the 2nd of t
 - After saving, use `invalidateQueries` so the data refetches. On logout, use `queryClient.clear()`.
 - The monthly review has `staleTime: Infinity`: a finished month never changes and the coach is rate limited.
 
-## Animations (GSAP)
+## Animations (Motion)
 
-- Use `useGSAP` from `@gsap/react` with refs, and `gsap.registerPlugin(useGSAP)` at the top of the file.
+- Use `motion.div` from `motion/react` with `initial` (where it starts) and `animate` (where it ends). No refs or hooks. GSAP was swapped for Motion on 2026-12-13 because it's simpler.
 - Only animate things appearing (popup, home boxes, calendar days, picked night). Hovers stay CSS.
-- Start every animation with `if (prefersReducedMotion()) return;` from `components/motion.ts`, and also return when the target is null or has no children, or GSAP prints a "target not found" warning.
-- Use `revertOnUpdate: true` when the animation re-runs on a dependency change, so it never starts from a half-finished state.
-- Keep it to one `gsap.from` per element with `autoAlpha`, `y` or `scale`, a duration of about 0.3–0.6s and `power2.out`.
+- Reduced motion is handled once for the whole app: `components/MotionProvider.tsx` wraps the app in `<MotionConfig reducedMotion="user">` (in `app/layout.tsx`), so people who turned animations off only get the fades.
+- Lists that ripple in (home boxes, calendar days) use variants: the parent has `initial="hidden" animate="show"` and `delayChildren: stagger(...)`, each child is a `motion.div` with the child variant. Type the variant objects as `Variants`, or TypeScript rejects `ease: "easeOut"`.
+- To replay an animation when something changes, give the `motion.div` a `key` (`key={month}` on the calendar, `key={selectedDate}` on the picked night) so React rebuilds it.
+- Keep it to `opacity` plus `y` or `scale`, a duration of about 0.3–0.6s and `ease: "easeOut"`.
