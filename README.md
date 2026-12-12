@@ -131,7 +131,7 @@ Live at https://lights-off-lac.vercel.app. Sign in with email or Google.
 
 Both parts run in one Vercel project using Vercel Services (`vercel.json` in the repo root). The frontend is built as a normal Next.js app, and the backend runs as a container built from `lo-backend/Dockerfile`. Vercel sends `/api/...` and `/signin-google` to the backend and everything else to the frontend, so the whole app lives on one address: the login cookie belongs to that site and there's no CORS to set up.
 
-- **Project settings:** root directory is the repo root (so Vercel finds `vercel.json`). `NEXT_PUBLIC_API_URL` is left unset, so the pages call `/api` on their own site. Delete the old `BACKEND_URL` variable if it's still there.
+- **Project settings:** root directory is the repo root (so Vercel finds `vercel.json`). `NEXT_PUBLIC_API_URL` is left unset, so the pages call `/api` on their own site.
 - **Environment variables:** the values from `lo-backend/.env`, plus `Frontend__Url` set to the Vercel address so email links point to the live site.
 
 ## Future Implementations
