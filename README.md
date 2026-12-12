@@ -117,7 +117,7 @@ Live at https://lights-off-lac.vercel.app. Sign in with email or Google.
    - `OpenAI__Api__Key` (for the sleep article embeddings)
    - `Smtp__Server`, `Smtp__Port`, `Smtp__Username`, `Smtp__Password`, `Smtp__SenderName`, `Smtp__SenderEmail` (with Gmail, the password has to be an app password, not your normal one)
 2. Run `dotnet ef database update`, then `dotnet run`. The first run loads the sleep articles into the database.
-3. Or run it in Docker instead: from the repo root, run `docker compose up --build` and open http://localhost:8080. Stop it with `docker compose down`.
+3. Or run the whole app in Docker instead: from the repo root, run `docker compose up --build` and open http://localhost:3000 (the backend is also on http://localhost:8080). Stop it with `docker compose down`. Google sign-in only works with the normal `dotnet run` setup.
 
 ### Frontend
 
@@ -129,10 +129,10 @@ Live at https://lights-off-lac.vercel.app. Sign in with email or Google.
 
 ## Deployment
 
-The browser only ever talks to the Vercel site. Vercel passes every `/api/...` request on to the backend project (a rewrite in `next.config.ts`), so the login cookie belongs to the Vercel site and there's no CORS to set up.
+Both parts run in one Vercel project using Vercel Services (`vercel.json` in the repo root). The frontend is built as a normal Next.js app, and the backend runs as a container built from `lo-backend/Dockerfile`. Vercel sends `/api/...` and `/signin-google` to the backend and everything else to the frontend, so the whole app lives on one address: the login cookie belongs to that site and there's no CORS to set up.
 
-- **Frontend (Vercel):** root directory `lo-frontend`, with one environment variable, `BACKEND_URL`, set to the backend's address (starting with `https://`, no slash at the end). `NEXT_PUBLIC_API_URL` is left unset there, so the pages call `/api` on their own site.
-- **Backend (Vercel, container):** a second Vercel project with root directory `lo-backend` and framework set to Container, so Vercel builds the `Dockerfile` on every push. The values from `.env` go into its environment variables, plus `Frontend__Url` set to the Vercel address so email links point to the live site.
+- **Project settings:** root directory is the repo root (so Vercel finds `vercel.json`). `NEXT_PUBLIC_API_URL` and `BACKEND_URL` are left unset, so the pages call `/api` on their own site.
+- **Environment variables:** the values from `lo-backend/.env`, plus `Frontend__Url` set to the Vercel address so email links point to the live site.
 
 ## Future Implementations
 
@@ -155,10 +155,12 @@ Lights-Off/
 │   └── Program.cs         # App setup
 ├── lo-backend.Tests/      # Backend tests
 ├── lo-frontend/           # Next.js frontend
-├── docker-compose.yml     # Runs the backend in Docker locally
+│   ├── Dockerfile         # Builds the frontend image for running it in Docker locally
 │   ├── app/               # Pages (login, register, confirm-email, forgot-password, reset-password, home, log, update-log, dashboard, profile, change-password)
 │   ├── components/        # Shared UI pieces and styles, plus a folder for each page's own pieces
 │   ├── public/images/     # Screenshots for this README
 │   └── type.ts            # TypeScript types for props and API data
+├── docker-compose.yml     # Runs the frontend and backend together in Docker locally
+├── vercel.json            # Vercel Services: one project for the frontend and the backend container
 └── README.md
 ```
