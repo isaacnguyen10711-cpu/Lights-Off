@@ -86,7 +86,7 @@ Live at https://lights-off-lac.vercel.app. Sign in with email or Google.
 - ASP.NET Core Web API
 - C#
 - Entity Framework Core
-- SQL Server
+- PostgreSQL (Neon)
 - ASP.NET Core Identity (cookie authentication)
 - Google OAuth
 - MailKit (sending emails over SMTP)
@@ -100,24 +100,24 @@ Live at https://lights-off-lac.vercel.app. Sign in with email or Google.
 - Anthropic Claude API
 - OpenAI Embeddings API (`text-embedding-3-small`)
 
-### Hosting and CI/CD
+### Hosting
 
 - Vercel (frontend)
-- Azure App Service on Linux (backend)
-- Azure SQL Database
-- GitHub Actions, which builds and deploys the backend on every push that changes it. It logs in to Azure with OIDC, so no Azure password is stored in GitHub.
+- Vercel (backend, as a Docker container built from `lo-backend/Dockerfile`)
+- Neon (serverless Postgres database)
 
 ## Getting Started
 
 ### Backend
 
 1. Open `lo-backend`, copy `.env.example` to `.env` and fill in the values:
-   - `ConnectionStrings__DefaultConnection` (your SQL Server connection string)
+   - `ConnectionStrings__DefaultConnection` (your Postgres connection string, e.g. from Neon)
    - `Authentication__Google__ClientId`, `Authentication__Google__ClientSecret`
    - `Anthropic__Api__Key`
    - `OpenAI__Api__Key` (for the sleep article embeddings)
    - `Smtp__Server`, `Smtp__Port`, `Smtp__Username`, `Smtp__Password`, `Smtp__SenderName`, `Smtp__SenderEmail` (with Gmail, the password has to be an app password, not your normal one)
 2. Run `dotnet ef database update`, then `dotnet run`. The first run loads the sleep articles into the database.
+3. Or run it in Docker instead: `docker build -t lights-off-api .`, then `docker run --rm -p 8080:80 --env-file .env lights-off-api` and open http://localhost:8080.
 
 ### Frontend
 
@@ -129,22 +129,20 @@ Live at https://lights-off-lac.vercel.app. Sign in with email or Google.
 
 ## Deployment
 
-The browser only ever talks to the Vercel site. Vercel passes every `/api/...` request on to the backend on Azure (a rewrite in `next.config.ts`), so the login cookie belongs to the Vercel site and there's no CORS to set up.
+The browser only ever talks to the Vercel site. Vercel passes every `/api/...` request on to the backend project (a rewrite in `next.config.ts`), so the login cookie belongs to the Vercel site and there's no CORS to set up.
 
 - **Frontend (Vercel):** root directory `lo-frontend`, with one environment variable, `BACKEND_URL`, set to the backend's address (starting with `https://`, no slash at the end). `NEXT_PUBLIC_API_URL` is left unset there, so the pages call `/api` on their own site.
-- **Backend (Azure App Service):** the values from `.env` go into the app's environment variables, plus `Frontend__Url` set to the Vercel address so email links point to the live site.
-- **CI/CD:** `.github/workflows/LightsOff.yml` builds and deploys the backend whenever something in `lo-backend/` changes. It can also be started by hand from the Actions tab.
+- **Backend (Vercel, container):** a second Vercel project with root directory `lo-backend` and framework set to Container, so Vercel builds the `Dockerfile` on every push. The values from `.env` go into its environment variables, plus `Frontend__Url` set to the Vercel address so email links point to the live site.
 
 ## Future Implementations
 
-- Send emails from my own domain through Azure Communication Services
+- Send emails from my own domain instead of Gmail SMTP
 - Backend Tests
 
 ## Project Structure
 
 ```text
 Lights-Off/
-├── .github/workflows/     # CI/CD that deploys the backend to Azure
 ├── lo-backend/            # ASP.NET Core Web API
 │   ├── Controllers/       # API endpoints (authentication, sleep logs, sleep coach)
 │   ├── Data/              # Database context
@@ -153,6 +151,7 @@ Lights-Off/
 │   ├── Models/            # Database models, DTOs and enums
 │   ├── Services/          # Sleep coach that calls the Claude API, the sleep article search, and the email sender
 │   ├── SleepDocuments/    # Sleep articles for the monthly review's knowledge base
+│   ├── Dockerfile         # Builds the backend image that Vercel runs
 │   └── Program.cs         # App setup
 ├── lo-backend.Tests/      # Backend tests
 ├── lo-frontend/           # Next.js frontend
