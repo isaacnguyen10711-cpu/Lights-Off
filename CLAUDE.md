@@ -18,7 +18,7 @@ Start Claude Code from this root folder, even for backend-only or frontend-only 
 
 ## Where it's up to
 
-Done: email/Google login (Google works on the live site too), email confirmation, forgot/reset password, logging and editing nights (from the calendar, this month only), locked past months (from the 2nd of the new month, so monthly reviews never go stale), home page, dashboard calendar with month review, profile with sleep goals, AI coach, RAG for the monthly review (tested on a real finished month), Motion animations (moved from GSAP on 2026-12-13), deployment (live at https://lights-off-five.vercel.app: one Vercel project with Services, the Next.js frontend plus the backend as a container, and Neon Postgres; moved off Azure on 2026-12-12; the old Azure resources and Vercel projects are deleted).
+Done: email/Google login (Google works on the live site too), email confirmation, forgot/reset password, logging and editing nights (from the calendar, this month only), locked past months (from the 2nd of the new month, so monthly reviews never go stale), home page, dashboard calendar with month review, profile with sleep goals, AI coach, RAG for the monthly review (tested on a real finished month), Motion animations, deployment (live at https://lights-off-five.vercel.app: one Vercel project with Services, the Next.js frontend plus the backend as a container, and Neon Postgres; moved off Azure on 2026-12-12; the old Azure resources and Vercel projects are deleted).
 
 ## Deployment
 
