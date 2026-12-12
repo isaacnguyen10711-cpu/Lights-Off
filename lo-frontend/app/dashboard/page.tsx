@@ -12,15 +12,10 @@ import { labelStyles, primaryButtonStyles } from "../../components/styles";
 import { SleepLogProps } from "../../type";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { motion, stagger, Variants } from "motion/react";
+import FadeIn from "../../components/FadeIn";
 import { useRouter } from "next/navigation";
 
-// the calendar tells its days to start one after another, 0.02s apart, so they ripple in
-const calendarGrid: Variants = { hidden: {}, show: { transition: { delayChildren: stagger(0.02) } } };
-// each day starts invisible and a bit smaller, then pops in to full size
-const popIn: Variants = { hidden: { opacity: 0, scale: 0.9 }, show: { opacity: 1, scale: 1, transition: { duration: 0.5, ease: "easeOut" } } };
-
-// empty on vercel, so calls go to /api on the same site and vercel passes them to azure
+// empty on vercel, so calls go to /api on the same site and vercel passes them to the backend
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 const arrowStyles = "size-10 rounded-xl border border-line bg-field text-muted transition-colors hover:border-strong hover:text-strong";
@@ -28,7 +23,6 @@ const arrowStyles = "size-10 rounded-xl border border-line bg-field text-muted t
 const weekdays =["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-
 
 export default function DashboardPage() {
   const [year, setYear] = useState<number | null>(null);
@@ -241,14 +235,15 @@ export default function DashboardPage() {
             ))}
           </div>
 
-          {/* key={month} rebuilds the calendar when the month changes, so the days ripple in again */}
-          <motion.div key={month} variants={calendarGrid} initial="hidden" animate="show" className="mt-2 grid grid-cols-7 gap-1 md:gap-2">
+          <div className="mt-2 grid grid-cols-7 gap-1 md:gap-2">
             {/* empty spots so the 1st lands on the right weekday */}
             {emptySpots.map((spot) => (
               <div key={`empty-${spot}`} />
             ))}
-            {days.map((day) => (
-              <motion.div key={day} variants={popIn}>
+            {/* each day pops in 0.02s after the one before, so they ripple across the month.
+                the month is in the key so the ripple plays again when the month changes */}
+            {days.map((day, index) => (
+              <FadeIn key={`${month}-${day}`} scale={0.9} delay={index * 0.02}>
                 <CalendarDay
                   day={day}
                   hours={getLogForSelectedDay(day)?.hoursSlept ?? null}
@@ -256,9 +251,9 @@ export default function DashboardPage() {
                   selected={day === selectedDay}
                   onClick={() => setSelectedDay(day)}
                 />
-              </motion.div>
+              </FadeIn>
             ))}
-          </motion.div>
+          </div>
 
           {/* the colour key under the calendar */}
           <QualityLabel />
@@ -289,17 +284,11 @@ export default function DashboardPage() {
               and stretches so the bottom lines up with the calendar */}
           {/* key={selectedDate} rebuilds the box for each picked day, so it fades in every time they tap one */}
           {selectedDate && (
-            <motion.div
-              key={selectedDate}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: "easeOut" }}
-              className="min-w-0 order-first xl:order-none md:flex-1"
-            >
+            <FadeIn key={selectedDate} y={10} className="min-w-0 order-first xl:order-none md:flex-1">
               {selectedLog
                 ? <NightDetailsBox log={selectedLog} canEdit={!isSelectedDayClosed} />
                 : <EmptyNightBox date={selectedDate} canLog={canLogSelectedDay} />}
-            </motion.div>
+            </FadeIn>
           )}
         </section>
       </div>

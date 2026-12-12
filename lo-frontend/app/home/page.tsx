@@ -7,14 +7,9 @@ import ScoreBox from "../../components/home/ScoreBox";
 import Habit from "../../components/Habit";
 import { boxStyles, labelStyles, primaryButtonStyles, secondaryButtonStyles } from "../../components/styles";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { motion, stagger, Variants } from "motion/react";
+import FadeIn from "../../components/FadeIn";
 
-// the box grid tells its boxes to start one after another, 0.12s apart
-const boxGrid: Variants = { hidden: {}, show: { transition: { delayChildren: stagger(0.12) } } };
-// each box starts invisible and a bit lower, then slides up into place
-const slideUp: Variants = { hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } } };
-
-// empty on vercel, so calls go to /api on the same site and vercel passes them to azure
+// empty on vercel, so calls go to /api on the same site and vercel passes them to the backend
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 export default function HomePage() {
@@ -130,7 +125,6 @@ export default function HomePage() {
 
   // turn bedtime and wakeUpTime into times people can read
 
-
   const bedTimeString = latestLog?.bedtime ? new Date(latestLog.bedtime).toLocaleTimeString("en-AU", { hour: '2-digit', minute: '2-digit' }) : '-';
   const wakeUpTimeString = latestLog?.wakeUpTime ? new Date(latestLog.wakeUpTime).toLocaleTimeString("en-AU", { hour: '2-digit', minute: '2-digit' }) : '-';
   const hoursSleptString = latestLog?.hoursSlept ? `${Math.floor(latestLog.hoursSlept)}h ${Math.round((latestLog.hoursSlept % 1) * 60)}m` : '-';
@@ -200,9 +194,10 @@ export default function HomePage() {
 
         {/* right side: last night split into boxes */}
         <section className="mx-auto w-full max-w-lg xl:max-w-xl">
-          <motion.div variants={boxGrid} initial="hidden" animate="show" className="grid grid-cols-2 gap-3 xl:gap-4">
+          {/* each box slides up 0.12s after the one before */}
+          <div className="grid grid-cols-2 gap-3 xl:gap-4">
             {/* the big one: how long they slept */}
-            <motion.div variants={slideUp} className={`${boxStyles} col-span-2`}>
+            <FadeIn y={20} duration={0.6} className={`${boxStyles} col-span-2`}>
               {/* label on the left, the date on the right */}
               <div className="flex items-baseline justify-between gap-3 xl:gap-4">
                 <p className={labelStyles}>Total slept</p>
@@ -214,16 +209,16 @@ export default function HomePage() {
               <p className="mt-3 xl:mt-4 text-base md:text-sm xl:text-lg text-muted tabular-nums">
                 <span className="text-strong">{bedTimeString}</span> bed &rarr; <span className="text-strong">{wakeUpTimeString}</span> up
               </p>
-            </motion.div>
+            </FadeIn>
 
-            <motion.div variants={slideUp}>
+            <FadeIn y={20} duration={0.6} delay={0.12}>
               <ScoreBox label="Quality" score={latestLog?.quality ?? null} />
-            </motion.div>
-            <motion.div variants={slideUp}>
+            </FadeIn>
+            <FadeIn y={20} duration={0.6} delay={0.24}>
               <ScoreBox label="Stress" score={latestLog?.stressLevel ?? null} />
-            </motion.div>
+            </FadeIn>
 
-            <motion.div variants={slideUp} className={`${boxStyles} col-span-2`}>
+            <FadeIn y={20} duration={0.6} delay={0.36} className={`${boxStyles} col-span-2`}>
               <p className={labelStyles}>Habits</p>
               <dl className="mt-3 xl:mt-4 grid grid-cols-2 gap-x-4 xl:gap-x-6 gap-y-3 xl:gap-y-5">
                 <Habit label="Caffeine after 3pm" value={latestLog?.caffeineAfter3pm == null ? '-' : latestLog.caffeineAfter3pm ? 'Yes' : 'No'} />
@@ -231,8 +226,8 @@ export default function HomePage() {
                 <Habit label="Screen time before bed" value={screenTimeBeforeBedString} />
                 <Habit label="Nap" value={afternoonNapDurationString} />
               </dl>
-            </motion.div>
-          </motion.div>
+            </FadeIn>
+          </div>
         </section>
       </div>
     </main>
