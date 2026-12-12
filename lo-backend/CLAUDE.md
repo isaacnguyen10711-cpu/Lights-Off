@@ -75,8 +75,8 @@ Behind the Vercel rewrite the backend used to build the callback with its own (t
 
 1. `/signin-google` is rewritten to the backend (now in `vercel.json`; it was in `next.config.ts` before Services).
 2. `Program.cs` has `ForwardedHeadersOptions` with `XForwardedHost | XForwardedProto`, `AllowedHosts` = the Vercel host, KnownIPNetworks/KnownProxies cleared, and `app.UseForwardedHeaders()` right after `Build()`. Locally there's no forwarded header, so nothing changes.
-3. Isaac added `https://lights-off-lac.vercel.app/signin-google` (and the origin) in Google Cloud Console, keeping the localhost ones.
+3. Google Cloud Console must list `https://lights-off-five.vercel.app/signin-google` as a redirect URI and `https://lights-off-five.vercel.app` as a JS origin (the live address since 2026-12-12; the old `lights-off-lac` ones can go), keeping the localhost ones.
 
 Tested on 2026-12-09 (with the Azure backend): through Vercel the login redirects with `redirect_uri=https://lights-off-lac.vercel.app/signin-google` and Google sign-in works on the live site. The Google consent screen must stay "In production" ("Testing" only lets listed test users in).
 
-Retested on 2026-12-12 after the move to Vercel Services: login, logging a night and Google sign-in all work on the live site. Frontend and backend share the address now, so the forwarding setup is only a safety net.
+Retested on 2026-12-12 after the move to Vercel Services (new address `lights-off-five.vercel.app`): the site and API respond, and the Google login sends `redirect_uri=https://lights-off-five.vercel.app/signin-google`. Frontend and backend share the address now, so the forwarding setup is only a safety net.

@@ -4,7 +4,7 @@ Lights Off is a sleep tracking web application that helps users find out what af
 
 ## Status
 
-Live at https://lights-off-lac.vercel.app. Sign in with email or Google.
+Live at https://lights-off-five.vercel.app. Sign in with email or Google.
 
 ## Features
 

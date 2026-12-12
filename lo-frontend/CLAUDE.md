@@ -55,7 +55,7 @@ The backend blocks logging or editing a night in a past month, from the 2nd of t
 
 ## Deployment (Vercel)
 
-- The `frontend` service in the root `vercel.json` (Vercel Services, `"framework": "nextjs"`), built as normal Next.js, not a container, so it keeps Vercel's caching and prefetching. There's no frontend Dockerfile. Live at `lights-off-lac.vercel.app`. It deploys on every push.
+- The `frontend` service in the root `vercel.json` (Vercel Services, `"framework": "nextjs"`), built as normal Next.js, not a container, so it keeps Vercel's caching and prefetching. There's no frontend Dockerfile. Live at `lights-off-five.vercel.app`. It deploys on every push.
 - Every page has `const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";`. Locally `.env.local` sets it to `https://localhost:7152`. On Vercel it's deliberately not set, so pages call `/api/...` on their own site and `vercel.json` sends them to the backend service.
 - `next.config.ts` has no rewrites any more: `vercel.json` routes `/api` and `/signin-google` live.
 - Changing a Vercel environment variable needs a redeploy before it applies.

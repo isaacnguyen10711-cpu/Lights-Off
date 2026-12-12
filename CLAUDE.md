@@ -18,11 +18,11 @@ Start Claude Code from this root folder, even for backend-only or frontend-only 
 
 ## Where it's up to
 
-Done: email/Google login (Google works on the live site too), email confirmation, forgot/reset password, logging and editing nights (from the calendar, this month only), locked past months (from the 2nd of the new month, so monthly reviews never go stale), home page, dashboard calendar with month review, profile with sleep goals, AI coach, RAG for the monthly review (tested on a real finished month), GSAP animations, deployment (live at https://lights-off-lac.vercel.app: one Vercel project with Services, the Next.js frontend plus the backend as a container, and Neon Postgres; moved off Azure on 2026-12-12).
+Done: email/Google login (Google works on the live site too), email confirmation, forgot/reset password, logging and editing nights (from the calendar, this month only), locked past months (from the 2nd of the new month, so monthly reviews never go stale), home page, dashboard calendar with month review, profile with sleep goals, AI coach, RAG for the monthly review (tested on a real finished month), GSAP animations, deployment (live at https://lights-off-five.vercel.app: one Vercel project with Services, the Next.js frontend plus the backend as a container, and Neon Postgres; moved off Azure on 2026-12-12).
 
 ## Deployment
 
-- One Vercel project (`lights-off-lac.vercel.app`) using Services in the root `vercel.json`: the frontend as normal Next.js and the backend as a container from `lo-backend/Dockerfile`. Database on Neon Postgres. Vercel deploys on every push; there is no GitHub Actions workflow. `docker-compose.yml` runs the backend locally. Details in each folder's CLAUDE.md.
+- One Vercel project (`lights-off-five.vercel.app`) using Services in the root `vercel.json`: the frontend as normal Next.js and the backend as a container from `lo-backend/Dockerfile`. Database on Neon Postgres. Vercel deploys on every push; there is no GitHub Actions workflow. `docker-compose.yml` runs the backend locally. Details in each folder's CLAUDE.md.
 - The browser only talks to one address: `vercel.json` rewrites `/api/*` and `/signin-google` to the backend service, so cookies are same-site and CORS isn't needed.
 - Isaac runs all Vercel, Neon and Azure portal steps himself. Give him the clicks or commands; don't run infra changes for him.
 - Never delete a whole resource group. Delete resources one at a time from their own page (a resource group delete once took the database with it).
