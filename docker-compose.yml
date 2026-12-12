@@ -1,0 +1,12 @@
+# runs the backend in docker with one command: docker compose up --build
+services:
+  backend:
+    # build the image from lo-backend/Dockerfile
+    build: ./lo-backend
+    image: lights-off-api
+    # localhost:8080 on your pc goes to port 80 inside the container
+    ports:
+      - "8080:80"
+    # secrets come from .env when it runs, they're never baked into the image
+    env_file:
+      - ./lo-backend/.env
