@@ -15,8 +15,8 @@ services:
     build:
       context: ./lo-frontend
       args:
-        # inside docker the containers find each other by service name, so "backend" works as an address
-        BACKEND_URL: http://backend:80
+        # the browser calls the backend straight on its port, like npm run dev does with localhost:7152
+        NEXT_PUBLIC_API_URL: http://localhost:8080
     image: lights-off-web
     # open localhost:3000 like normal
     ports:

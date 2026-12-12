@@ -7,10 +7,10 @@ COPY package.json package-lock.json ./
 # npm ci trips over a known npm bug with some optional wasm packages, so use install
 RUN npm install --no-audit --no-fund
 
-# rewrites are worked out at build time, so the backend address has to be known now.
+# NEXT_PUBLIC_ values get baked into the browser code at build time, so the backend address has to be known now.
 # docker compose passes it in as a build arg
-ARG BACKEND_URL
-ENV BACKEND_URL=$BACKEND_URL
+ARG NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 # tells next.config.ts to make the small standalone server (vercel doesn't need it)
 ENV STANDALONE=true
 
