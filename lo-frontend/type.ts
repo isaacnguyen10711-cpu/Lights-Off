@@ -80,3 +80,14 @@ export type EmptyNightProps = {
   // false for days that haven't happened yet, or are in a locked month
   canLog: boolean;
 };
+
+export type FadeInProps = {
+  children: ReactNode;
+  className?: string;
+  // how far below (y) or how small (scale) it starts before sliding or growing into place
+  y?: number;
+  scale?: number;
+  // seconds to wait before starting, used to make boxes show up one after another
+  delay?: number;
+  duration?: number;
+};
