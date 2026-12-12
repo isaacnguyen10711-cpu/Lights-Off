@@ -57,6 +57,7 @@ A knowledge base of trusted sleep articles, searched using the month's results, 
 
 - **Backend**: its own Vercel project, root directory `lo-backend`, framework set to **Container** (if Vercel spots a framework it skips the Dockerfile). Vercel builds `Dockerfile` on every push, so there's no GitHub Actions workflow any more (the Azure one was deleted).
 - **Dockerfile**: multi-stage. The SDK image restores (csproj copied first for layer caching) and publishes; the `aspnet` runtime image runs `dotnet "Lights Off.dll"` on port 80, which Vercel uses by default. `.dockerignore` keeps `.env`, `bin/` and `obj/` out of the image.
+- **Local Docker**: `docker-compose.yml` in the repo root builds `lo-backend`, maps `8080:80` and passes `lo-backend/.env` as `env_file`. Run `docker compose up --build` from the root, then open `localhost:8080`. It's local only; Vercel doesn't use it.
 - **Env vars** in the backend Vercel project mirror `.env` (same `__` names), plus `Frontend__Url` = the frontend address with no trailing slash. They override `appsettings.json`, which keeps the localhost values for local dev.
 - Vercel runs the container as Functions, so it sleeps when idle and cold starts on the next request (.NET start plus the document check).
 - **Login cookie keys** are stored in the database (`AddDataProtection().PersistKeysToDbContext<LightsOffDbContext>()`, `DataProtectionKeys` table), because the container's filesystem is thrown away when it sleeps. Without this, every cold start would log everyone out and break email links.
