@@ -19,9 +19,9 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 
 builder.Services.AddDbContext<LightsOffDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"),
-        // azure sql can be slow to wake up or drop a connection, so try again a few times
-        sql => sql.EnableRetryOnFailure()));
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"),
+        // neon goes to sleep when nobody's using it, so retry a few times while it wakes up
+        npgsql => npgsql.EnableRetryOnFailure()));
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

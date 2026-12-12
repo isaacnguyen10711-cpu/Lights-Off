@@ -26,6 +26,15 @@ namespace Lights_Off.Data
             modelBuilder.Entity<MonthlyReview>()
                 .HasIndex(r => new { r.UserId, r.Year, r.Month })
                 .IsUnique();
+
+            // the frontend sends times with no timezone (like "2026-11-02T22:30"),
+            // and postgres only accepts that in a "without time zone" column
+            modelBuilder.Entity<SleepLog>()
+                .Property(s => s.Bedtime)
+                .HasColumnType("timestamp without time zone");
+            modelBuilder.Entity<SleepLog>()
+                .Property(s => s.WakeUpTime)
+                .HasColumnType("timestamp without time zone");
         }
 
     }
