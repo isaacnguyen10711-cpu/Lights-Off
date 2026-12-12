@@ -1,4 +1,4 @@
-# runs the backend in docker with one command: docker compose up --build
+# runs the frontend and backend in docker with one command: docker compose up --build
 services:
   backend:
     # build the image from lo-backend/Dockerfile
@@ -10,3 +10,17 @@ services:
     # secrets come from .env when it runs, they're never baked into the image
     env_file:
       - ./lo-backend/.env
+
+  frontend:
+    build:
+      context: ./lo-frontend
+      args:
+        # inside docker the containers find each other by service name, so "backend" works as an address
+        BACKEND_URL: http://backend:80
+    image: lights-off-web
+    # open localhost:3000 like normal
+    ports:
+      - "3000:3000"
+    # start the backend first
+    depends_on:
+      - backend
