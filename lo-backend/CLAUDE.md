@@ -1,6 +1,6 @@
 # Backend (lo-backend)
 
-ASP.NET Core 10 API with EF Core on SQL Server, ASP.NET Identity with cookies, Google login, a Claude sleep coach and a MailKit mailer. Tests live in `../lo-backend.Tests/` (xUnit).
+ASP.NET Core 10 API with EF Core on Postgres (Neon), ASP.NET Identity with cookies, Google login, a Claude sleep coach and a MailKit mailer. Tests live in `../lo-backend.Tests/` (xUnit).
 
 ## Rules
 
@@ -53,26 +53,27 @@ A knowledge base of trusted sleep articles, searched using the month's results, 
 - Migrations aren't applied at startup. Isaac runs `dotnet ef database update` himself.
 - Tested on a real finished month (2026-12-09) and working. A saved review skips all of this, so to test again, delete that month's row from `MonthlyReviews` first.
 
-## Deployment
+## Deployment (moving from Azure to a Vercel container, in progress)
 
-- **App Service** `LightsOff`: Linux, Basic B1, Always On, Australia Southeast, in resource group **`LightsOff_group`**. Startup command `dotnet "Lights Off.dll"` (quoted because of the space). Basic auth publishing is off.
-- **App settings** mirror `.env` (same `__` names), plus `Frontend__Url` = the Vercel address with no trailing slash. They override `appsettings.json`, which keeps the localhost values for local dev.
+- **Backend**: its own Vercel project, root directory `lo-backend`, framework set to **Container** (if Vercel spots a framework it skips the Dockerfile). Vercel builds `Dockerfile` on every push, so there's no GitHub Actions workflow any more (the Azure one was deleted).
+- **Dockerfile**: multi-stage. The SDK image restores (csproj copied first for layer caching) and publishes; the `aspnet` runtime image runs `dotnet "Lights Off.dll"` on port 80, which Vercel uses by default. `.dockerignore` keeps `.env`, `bin/` and `obj/` out of the image.
+- **Env vars** in the backend Vercel project mirror `.env` (same `__` names), plus `Frontend__Url` = the frontend address with no trailing slash. They override `appsettings.json`, which keeps the localhost values for local dev.
+- Vercel runs the container as Functions, so it sleeps when idle and cold starts on the next request (.NET start plus the document check).
+- **Login cookie keys** are stored in the database (`AddDataProtection().PersistKeysToDbContext<LightsOffDbContext>()`, `DataProtectionKeys` table), because the container's filesystem is thrown away when it sleeps. Without this, every cold start would log everyone out and break email links.
+- **Database**: Postgres on **Neon** (`UseNpgsql` with `EnableRetryOnFailure`, since Neon also sleeps when idle). The SQL Server migrations were replaced by one Postgres migration. Neon accepts connections from any IP with the password over SSL, so there's no firewall to manage.
 - `GET /` returns "Lights Off is running", for a quick health check.
-- Startup document loading is wrapped in try/catch and logs on failure, so a database or OpenAI problem can't stop the API from starting (an unhandled throw there caused a 500.30 once).
-- **Database**: Azure SQL server `chef-minh`, database `LightsOffDatabase`, Basic (DTU) tier so it never pauses, in resource group `LightsOff`. Logs in with the server admin (SQL auth; Entra-only had to be turned off). Firewall: "Allow Azure services" plus Isaac's IP. To do: rotate the admin password (it was pasted in a chat) and give the app its own read/write-only user.
-- **CI/CD**: `.github/workflows/LightsOff.yml` runs on pushes to `master` that touch `lo-backend/**` or the workflow, or by hand (`workflow_dispatch`). It builds `lo-backend/Lights Off.csproj` (no test step until the tests pass) and deploys to the app named in `AZURE_WEBAPP_NAME`.
-  - Login is OIDC through the user-assigned managed identity `lightsoff-github` (resource group `LightsOff`). Its federated credential subject uses GitHub's ID format: `repo:isaacnguyen10711-cpu@261336925/Lights-Off@1425026033:environment:LightsOff_Env`.
-  - The identity has Website Contributor on the App Service only.
-  - GitHub environment `LightsOff_Env` holds `LIGHTSOFF_CLIENT_ID_156F`, `LIGHTSOFF_TENANT_ID_156F` and `LIGHTSOFF_SUBSCRIPTION_ID_156F`.
+- Startup document loading is wrapped in try/catch and logs on failure, so a database or OpenAI problem can't stop the API from starting.
 - CORS still only allows `http://localhost:3000`. That's fine, because the live frontend reaches the API through the Vercel rewrite, not from the browser.
-- Logs: App Service → App Service logs (File System) → Log stream.
+- **Old Azure setup** (App Service `LightsOff` in `LightsOff_group`, Azure SQL `chef-minh/LightsOffDatabase` and identity `lightsoff-github` in `LightsOff`): stop the App Service once the Vercel backend works, and delete the resources one at a time later. The old Azure SQL data doesn't move to Neon by itself.
 
 ## Google sign-in on the live site (works)
 
-Behind the Vercel rewrite the backend used to build the callback with the azurewebsites host, while the correlation and login cookies live on the Vercel domain, so Google said `redirect_uri_mismatch`. The fix:
+Behind the Vercel rewrite the backend used to build the callback with its own (then Azure) host, while the correlation and login cookies live on the Vercel domain, so Google said `redirect_uri_mismatch`. The fix:
 
 1. `next.config.ts` also rewrites `/signin-google` to the backend.
 2. `Program.cs` has `ForwardedHeadersOptions` with `XForwardedHost | XForwardedProto`, `AllowedHosts` = the Vercel host, KnownIPNetworks/KnownProxies cleared, and `app.UseForwardedHeaders()` right after `Build()`. Locally there's no forwarded header, so nothing changes.
 3. Isaac added `https://lights-off-lac.vercel.app/signin-google` (and the origin) in Google Cloud Console, keeping the localhost ones.
 
-Tested on 2026-12-09: through Vercel the login redirects with `redirect_uri=https://lights-off-lac.vercel.app/signin-google` and Google sign-in works on the live site. The Google consent screen must stay "In production" ("Testing" only lets listed test users in).
+Tested on 2026-12-09 (with the Azure backend): through Vercel the login redirects with `redirect_uri=https://lights-off-lac.vercel.app/signin-google` and Google sign-in works on the live site. The Google consent screen must stay "In production" ("Testing" only lets listed test users in).
+
+Retest after the backend moves to Vercel: the request now goes from one Vercel project to another, so the backend might see a different `X-Forwarded-Host`. Check the `redirect_uri` still says `lights-off-lac.vercel.app`.
