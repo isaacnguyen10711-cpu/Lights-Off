@@ -126,7 +126,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedHost | ForwardedHeaders.XForwardedProto;
     // only trust it if it says our vercel site
-    options.AllowedHosts.Add("lights-off-lac.vercel.app");
+    options.AllowedHosts.Add("lights-off-five.vercel.app");
     // we don't know vercel's IP addresses, so don't filter by IP
     options.KnownIPNetworks.Clear();
     options.KnownProxies.Clear();
