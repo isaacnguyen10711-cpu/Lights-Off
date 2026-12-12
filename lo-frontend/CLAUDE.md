@@ -68,9 +68,10 @@ The backend blocks logging or editing a night in a past month, from the 2nd of t
 
 ## Animations (Motion)
 
-- Use `motion.div` from `motion/react` with `initial` (where it starts) and `animate` (where it ends). No refs or hooks. GSAP was swapped for Motion on 2026-12-13 because it's simpler.
+- Use the shared `components/FadeIn.tsx` for every animation instead of writing `motion.div` by hand. It fades in, with optional `y` (start lower and slide up), `scale` (start smaller and grow), `delay` and `duration` props (types in `type.ts`). GSAP was swapped for Motion on 2026-12-13 because it's simpler.
 - Only animate things appearing (popup, home boxes, calendar days, picked night). Hovers stay CSS.
 - Reduced motion is handled once for the whole app: `components/MotionProvider.tsx` wraps the app in `<MotionConfig reducedMotion="user">` (in `app/layout.tsx`), so people who turned animations off only get the fades.
-- Lists that ripple in (home boxes, calendar days) use variants: the parent has `initial="hidden" animate="show"` and `delayChildren: stagger(...)`, each child is a `motion.div` with the child variant. Type the variant objects as `Variants`, or TypeScript rejects `ease: "easeOut"`.
-- To replay an animation when something changes, give the `motion.div` a `key` (`key={month}` on the calendar, `key={selectedDate}` on the picked night) so React rebuilds it.
+- Lists that ripple in get a growing `delay`: home boxes `0`, `0.12`, `0.24`, `0.36`; calendar days `index * 0.02`.
+- To replay an animation when something changes, change the `FadeIn`'s `key` so React rebuilds it (`key={`${month}-${day}`}` on calendar days, `key={selectedDate}` on the picked night).
+- `FadeIn` is a wrapper div, so keep attributes like `role="dialog"` on an inner element (see `PopUpDialog`).
 - Keep it to `opacity` plus `y` or `scale`, a duration of about 0.3–0.6s and `ease: "easeOut"`.
