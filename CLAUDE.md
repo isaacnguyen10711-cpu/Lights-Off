@@ -18,7 +18,7 @@ Start Claude Code from this root folder, even for backend-only or frontend-only 
 
 ## Where it's up to
 
-Done: email/Google login (Google works on the live site too), email confirmation, forgot/reset password, logging and editing nights (from the calendar, this month only), locked past months (from the 2nd of the new month, so monthly reviews never go stale), home page, dashboard calendar with month review, profile with sleep goals, AI coach, RAG for the monthly review (tested on a real finished month), GSAP animations, deployment (live at https://lights-off-lac.vercel.app). In progress: moving to one Vercel project with Vercel Services (Next.js frontend plus the backend as a container) and the database from Azure SQL to Neon Postgres.
+Done: email/Google login (Google works on the live site too), email confirmation, forgot/reset password, logging and editing nights (from the calendar, this month only), locked past months (from the 2nd of the new month, so monthly reviews never go stale), home page, dashboard calendar with month review, profile with sleep goals, AI coach, RAG for the monthly review (tested on a real finished month), GSAP animations, deployment (live at https://lights-off-lac.vercel.app: one Vercel project with Services, the Next.js frontend plus the backend as a container, and Neon Postgres; moved off Azure on 2026-12-12).
 
 ## Deployment
 
@@ -29,6 +29,6 @@ Done: email/Google login (Google works on the live site too), email confirmation
 
 Next, in order:
 
-1. Finish the move: run `dotnet ef database update` on Neon (the `DataProtectionKeys` table was missing on 2026-12-12), point the existing frontend Vercel project at the repo root so it uses `vercel.json`, add the backend env vars there and delete `BACKEND_URL`, retest login and Google, then stop the Azure App Service.
+1. Clean up the old setup: delete the two old Vercel projects (the old frontend one and `lights-off-lo-backend`), stop the Azure App Service, then delete the Azure resources one at a time.
 2. Send emails from Isaac's own domain instead of Gmail SMTP, which caps daily sends.
 3. Backend tests. `GetSleepLogs_ReturnsOk` fails with 401, most likely because the test user never confirms their email.
