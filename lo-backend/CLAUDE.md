@@ -53,11 +53,13 @@ A knowledge base of trusted sleep articles, searched using the month's results, 
 - Migrations aren't applied at startup. Isaac runs `dotnet ef database update` himself.
 - Tested on a real finished month (2026-12-09) and working. A saved review skips all of this, so to test again, delete that month's row from `MonthlyReviews` first.
 
-## Deployment (moving from Azure to a Vercel container, in progress)
+## Deployment (moving from Azure to Vercel Services, in progress)
 
-- **Backend**: its own Vercel project, root directory `lo-backend`, framework set to **Container** (if Vercel spots a framework it skips the Dockerfile). Vercel builds `Dockerfile` on every push, so there's no GitHub Actions workflow any more (the Azure one was deleted).
+- **Backend**: the `backend` service in the root `vercel.json` (Vercel Services, `runtime: "container"`), in the same Vercel project as the frontend. Vercel builds `Dockerfile` on every push, so there's no GitHub Actions workflow any more (the Azure one was deleted). `/api/*` and `/signin-google` are rewritten to it, and the service gets the original path.
+- Because frontend and backend share one address, the `ForwardedHeaders` setup isn't strictly needed any more; it's kept as a harmless safety net.
 - **Dockerfile**: multi-stage. The SDK image restores (csproj copied first for layer caching) and publishes; the `aspnet` runtime image runs `dotnet "Lights Off.dll"` on port 80, which Vercel uses by default. `.dockerignore` keeps `.env`, `bin/` and `obj/` out of the image.
-- **Local Docker**: `docker-compose.yml` in the repo root builds `lo-backend`, maps `8080:80` and passes `lo-backend/.env` as `env_file`. Run `docker compose up --build` from the root, then open `localhost:8080`. It's local only; Vercel doesn't use it.
+- **Local Docker**: `docker-compose.yml` in the repo root runs `backend` (`8080:80`, `lo-backend/.env` as `env_file`) and `frontend` (`3000:3000`, built with `BACKEND_URL=http://backend:80` so its rewrites reach the backend container by service name). Run `docker compose up --build` from the root, then open `localhost:3000`. It's local only; Vercel doesn't use it. Google sign-in doesn't work in compose (the backend sees `backend:80` as its host).
+- The Npgsql log line `libgssapi_krb5.so.2: cannot open shared object file` in the container is harmless (it's for Kerberos login, which we don't use).
 - **Env vars** in the backend Vercel project mirror `.env` (same `__` names), plus `Frontend__Url` = the frontend address with no trailing slash. They override `appsettings.json`, which keeps the localhost values for local dev.
 - Vercel runs the container as Functions, so it sleeps when idle and cold starts on the next request (.NET start plus the document check).
 - **Login cookie keys** are stored in the database (`AddDataProtection().PersistKeysToDbContext<LightsOffDbContext>()`, `DataProtectionKeys` table), because the container's filesystem is thrown away when it sleeps. Without this, every cold start would log everyone out and break email links.
@@ -77,4 +79,4 @@ Behind the Vercel rewrite the backend used to build the callback with its own (t
 
 Tested on 2026-12-09 (with the Azure backend): through Vercel the login redirects with `redirect_uri=https://lights-off-lac.vercel.app/signin-google` and Google sign-in works on the live site. The Google consent screen must stay "In production" ("Testing" only lets listed test users in).
 
-Retest after the backend moves to Vercel: the request now goes from one Vercel project to another, so the backend might see a different `X-Forwarded-Host`. Check the `redirect_uri` still says `lights-off-lac.vercel.app`.
+Retest after the move to Vercel Services: frontend and backend share the address now, so the `redirect_uri` should say `lights-off-lac.vercel.app` without any forwarding. Check it anyway.

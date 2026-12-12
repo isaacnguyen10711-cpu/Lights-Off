@@ -18,17 +18,17 @@ Start Claude Code from this root folder, even for backend-only or frontend-only 
 
 ## Where it's up to
 
-Done: email/Google login (Google works on the live site too), email confirmation, forgot/reset password, logging and editing nights (from the calendar, this month only), locked past months (from the 2nd of the new month, so monthly reviews never go stale), home page, dashboard calendar with month review, profile with sleep goals, AI coach, RAG for the monthly review (tested on a real finished month), GSAP animations, deployment (live at https://lights-off-lac.vercel.app). In progress: moving the backend from Azure App Service to a Vercel container and the database from Azure SQL to Neon Postgres.
+Done: email/Google login (Google works on the live site too), email confirmation, forgot/reset password, logging and editing nights (from the calendar, this month only), locked past months (from the 2nd of the new month, so monthly reviews never go stale), home page, dashboard calendar with month review, profile with sleep goals, AI coach, RAG for the monthly review (tested on a real finished month), GSAP animations, deployment (live at https://lights-off-lac.vercel.app). In progress: moving to one Vercel project with Vercel Services (Next.js frontend plus the backend as a container) and the database from Azure SQL to Neon Postgres.
 
 ## Deployment
 
-- Frontend on Vercel (`lights-off-lac.vercel.app`). Backend moving to its own Vercel project as a Docker container (`lo-backend/Dockerfile`), database on Neon Postgres. Vercel deploys both on every push; there is no GitHub Actions workflow. Details in each folder's CLAUDE.md.
-- The browser only talks to Vercel: `next.config.ts` rewrites `/api/*` and `/signin-google` to the backend project, so cookies are same-site and CORS isn't needed.
+- One Vercel project (`lights-off-lac.vercel.app`) using Services in the root `vercel.json`: the frontend as normal Next.js and the backend as a container from `lo-backend/Dockerfile`. Database on Neon Postgres. Vercel deploys on every push; there is no GitHub Actions workflow. `docker-compose.yml` runs both locally. Details in each folder's CLAUDE.md.
+- The browser only talks to one address: `vercel.json` rewrites `/api/*` and `/signin-google` to the backend service, so cookies are same-site and CORS isn't needed.
 - Isaac runs all Vercel, Neon and Azure portal steps himself. Give him the clicks or commands; don't run infra changes for him.
 - Never delete a whole resource group. Delete resources one at a time from their own page (a resource group delete once took the database with it).
 
 Next, in order:
 
-1. Finish the move: test the container locally, set up the backend Vercel project (Container framework, env vars), switch `BACKEND_URL` on the frontend project, retest Google login, then stop the Azure App Service.
+1. Finish the move: run `dotnet ef database update` on Neon (the `DataProtectionKeys` table was missing on 2026-12-12), point the existing frontend Vercel project at the repo root so it uses `vercel.json`, add the backend env vars there and remove `BACKEND_URL`, retest login and Google, then stop the Azure App Service.
 2. Send emails from Isaac's own domain instead of Gmail SMTP, which caps daily sends.
 3. Backend tests. `GetSleepLogs_ReturnsOk` fails with 401, most likely because the test user never confirms their email.
