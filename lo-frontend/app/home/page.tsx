@@ -7,12 +7,12 @@ import ScoreBox from "../../components/home/ScoreBox";
 import Habit from "../../components/Habit";
 import { boxStyles, labelStyles, primaryButtonStyles, secondaryButtonStyles } from "../../components/styles";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRef } from "react";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
-import { prefersReducedMotion } from "../../components/motion";
+import { motion, stagger, Variants } from "motion/react";
 
-gsap.registerPlugin(useGSAP);
+// the box grid tells its boxes to start one after another, 0.12s apart
+const boxGrid: Variants = { hidden: {}, show: { transition: { delayChildren: stagger(0.12) } } };
+// each box starts invisible and a bit lower, then slides up into place
+const slideUp: Variants = { hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } } };
 
 // empty on vercel, so calls go to /api on the same site and vercel passes them to azure
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
@@ -96,14 +96,6 @@ export default function HomePage() {
     queryFn: generateLatestNightFeedback,
     // only ask the coach when there's a log and it has no saved feedback yet
     enabled: !!latestLog && !latestLog.lastNightFeedback,
-  });
-
-  const boxesRef = useRef<HTMLDivElement>(null);
-
-  // when the page opens, last night's boxes slide up one after another
-  useGSAP(() => {
-    if (prefersReducedMotion() || !boxesRef.current || boxesRef.current.children.length === 0) return;
-    gsap.from(boxesRef.current.children, { autoAlpha: 0, y: 20, duration: 0.6, ease: "power2.out", stagger: 0.12 });
   });
 
   // google gives the full name like "Isaac Nguyen", we only want "Isaac"
@@ -208,9 +200,9 @@ export default function HomePage() {
 
         {/* right side: last night split into boxes */}
         <section className="mx-auto w-full max-w-lg xl:max-w-xl">
-          <div ref={boxesRef} className="grid grid-cols-2 gap-3 xl:gap-4">
+          <motion.div variants={boxGrid} initial="hidden" animate="show" className="grid grid-cols-2 gap-3 xl:gap-4">
             {/* the big one: how long they slept */}
-            <div className={`${boxStyles} col-span-2`}>
+            <motion.div variants={slideUp} className={`${boxStyles} col-span-2`}>
               {/* label on the left, the date on the right */}
               <div className="flex items-baseline justify-between gap-3 xl:gap-4">
                 <p className={labelStyles}>Total slept</p>
@@ -222,12 +214,16 @@ export default function HomePage() {
               <p className="mt-3 xl:mt-4 text-base md:text-sm xl:text-lg text-muted tabular-nums">
                 <span className="text-strong">{bedTimeString}</span> bed &rarr; <span className="text-strong">{wakeUpTimeString}</span> up
               </p>
-            </div>
+            </motion.div>
 
-            <ScoreBox label="Quality" score={latestLog?.quality ?? null} />
-            <ScoreBox label="Stress" score={latestLog?.stressLevel ?? null} />
+            <motion.div variants={slideUp}>
+              <ScoreBox label="Quality" score={latestLog?.quality ?? null} />
+            </motion.div>
+            <motion.div variants={slideUp}>
+              <ScoreBox label="Stress" score={latestLog?.stressLevel ?? null} />
+            </motion.div>
 
-            <div className={`${boxStyles} col-span-2`}>
+            <motion.div variants={slideUp} className={`${boxStyles} col-span-2`}>
               <p className={labelStyles}>Habits</p>
               <dl className="mt-3 xl:mt-4 grid grid-cols-2 gap-x-4 xl:gap-x-6 gap-y-3 xl:gap-y-5">
                 <Habit label="Caffeine after 3pm" value={latestLog?.caffeineAfter3pm == null ? '-' : latestLog.caffeineAfter3pm ? 'Yes' : 'No'} />
@@ -235,8 +231,8 @@ export default function HomePage() {
                 <Habit label="Screen time before bed" value={screenTimeBeforeBedString} />
                 <Habit label="Nap" value={afternoonNapDurationString} />
               </dl>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         </section>
       </div>
     </main>

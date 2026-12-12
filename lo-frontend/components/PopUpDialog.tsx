@@ -1,34 +1,27 @@
 "use client";
 
-import { useRef } from "react";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
+import { motion } from "motion/react";
 import { PopUpDialogProps } from "../type";
 import { primaryButtonStyles, secondaryButtonStyles } from "./styles";
-import { prefersReducedMotion } from "./motion";
-
-gsap.registerPlugin(useGSAP);
 
 // a box in the middle of the screen with a dark see-through layer behind it.
 // the page decides when to show it, e.g. {showDialog && <PopUpDialog ... />}
 const PopUpDialog = ({ title, message, firstButtonText, secondButtonText, onFirstButtonClick, onSecondButtonClick }: PopUpDialogProps) => {
-  const backdropRef = useRef<HTMLDivElement>(null);
-  const boxRef = useRef<HTMLDivElement>(null);
-
-  // runs once when the popup shows up
-  useGSAP(() => {
-    if (prefersReducedMotion() || !backdropRef.current || !boxRef.current) return;
-    // the dark layer fades in, and the box fades in while rising a little and growing to full size
-    gsap.from(backdropRef.current, { autoAlpha: 0, duration: 0.3 });
-    gsap.from(boxRef.current, { autoAlpha: 0, y: 16, scale: 0.96, duration: 0.5, ease: "power2.out" });
-  });
-
   return (
     // fixed + inset-0 makes this layer cover the whole screen, even when the page is scrolled
-    <div ref={backdropRef} className="fixed inset-0 z-50 flex items-center justify-center bg-night/80 px-4">
+    // the dark layer fades in when the popup shows up
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3 }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-night/80 px-4"
+    >
       {/* role and aria-modal tell screen readers this is a popup they need to deal with first */}
-      <div
-        ref={boxRef}
+      {/* the box fades in while rising a little and growing to full size */}
+      <motion.div
+        initial={{ opacity: 0, y: 16, scale: 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
         role="dialog"
         aria-modal="true"
         aria-labelledby="popup-title"
@@ -51,8 +44,8 @@ const PopUpDialog = ({ title, message, firstButtonText, secondButtonText, onFirs
             </button>
           )}
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }
 

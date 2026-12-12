@@ -11,13 +11,14 @@ import PopUpDialog from "../../components/PopUpDialog";
 import { labelStyles, primaryButtonStyles } from "../../components/styles";
 import { SleepLogProps } from "../../type";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
-import { prefersReducedMotion } from "../../components/motion";
-
-gsap.registerPlugin(useGSAP);
+import { useEffect, useState } from "react";
+import { motion, stagger, Variants } from "motion/react";
 import { useRouter } from "next/navigation";
+
+// the calendar tells its days to start one after another, 0.02s apart, so they ripple in
+const calendarGrid: Variants = { hidden: {}, show: { transition: { delayChildren: stagger(0.02) } } };
+// each day starts invisible and a bit smaller, then pops in to full size
+const popIn: Variants = { hidden: { opacity: 0, scale: 0.9 }, show: { opacity: 1, scale: 1, transition: { duration: 0.5, ease: "easeOut" } } };
 
 // empty on vercel, so calls go to /api on the same site and vercel passes them to azure
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
@@ -173,22 +174,6 @@ export default function DashboardPage() {
   // can't log a day that hasn't happened yet, or one in a locked month
   const canLogSelectedDay = !!selectedDate && !!todayString && selectedDate <= todayString && !isSelectedDayClosed;
 
-  const calendarRef = useRef<HTMLDivElement>(null);
-  const nightRef = useRef<HTMLDivElement>(null);
-
-  // the days pop in one by one when the calendar shows up or the month changes
-  useGSAP(() => {
-    // skip it when there are no days yet, like the first moment before the month is set
-    if (prefersReducedMotion() || !calendarRef.current || calendarRef.current.children.length === 0) return;
-    gsap.from(calendarRef.current.children, { autoAlpha: 0, scale: 0.9, duration: 0.5, ease: "power2.out", stagger: 0.02 });
-  }, { dependencies: [month, isLoading], revertOnUpdate: true });
-
-  // the night box fades in each time they tap a day
-  useGSAP(() => {
-    if (prefersReducedMotion() || !nightRef.current) return;
-    gsap.from(nightRef.current, { autoAlpha: 0, y: 10, duration: 0.5, ease: "power2.out" });
-  }, { dependencies: [selectedDate], revertOnUpdate: true });
-
   if (isLoading) {
     return <LoadingScreen />;
   }
@@ -256,22 +241,24 @@ export default function DashboardPage() {
             ))}
           </div>
 
-          <div ref={calendarRef} className="mt-2 grid grid-cols-7 gap-1 md:gap-2">
+          {/* key={month} rebuilds the calendar when the month changes, so the days ripple in again */}
+          <motion.div key={month} variants={calendarGrid} initial="hidden" animate="show" className="mt-2 grid grid-cols-7 gap-1 md:gap-2">
             {/* empty spots so the 1st lands on the right weekday */}
             {emptySpots.map((spot) => (
               <div key={`empty-${spot}`} />
             ))}
             {days.map((day) => (
-              <CalendarDay 
-                key={day}
-                day={day}
-                hours={getLogForSelectedDay(day)?.hoursSlept ?? null}
-                quality={getLogForSelectedDay(day)?.quality ?? null}
-                selected={day === selectedDay}
-                onClick={() => setSelectedDay(day)}
-              />
+              <motion.div key={day} variants={popIn}>
+                <CalendarDay
+                  day={day}
+                  hours={getLogForSelectedDay(day)?.hoursSlept ?? null}
+                  quality={getLogForSelectedDay(day)?.quality ?? null}
+                  selected={day === selectedDay}
+                  onClick={() => setSelectedDay(day)}
+                />
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
 
           {/* the colour key under the calendar */}
           <QualityLabel />
@@ -300,12 +287,19 @@ export default function DashboardPage() {
 
           {/* the picked night goes first, right under the calendar. on xl it goes under the review
               and stretches so the bottom lines up with the calendar */}
+          {/* key={selectedDate} rebuilds the box for each picked day, so it fades in every time they tap one */}
           {selectedDate && (
-            <div ref={nightRef} className="min-w-0 order-first xl:order-none md:flex-1">
+            <motion.div
+              key={selectedDate}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, ease: "easeOut" }}
+              className="min-w-0 order-first xl:order-none md:flex-1"
+            >
               {selectedLog
                 ? <NightDetailsBox log={selectedLog} canEdit={!isSelectedDayClosed} />
                 : <EmptyNightBox date={selectedDate} canLog={canLogSelectedDay} />}
-            </div>
+            </motion.div>
           )}
         </section>
       </div>
