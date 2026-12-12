@@ -8,8 +8,10 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
-  // on vercel, send /api calls to the azure backend so the browser only ever talks to one site.
-  // BACKEND_URL is only set on vercel, so locally nothing changes
+  // the docker build makes a small server.js that runs without node_modules. vercel builds its own way
+  output: process.env.STANDALONE ? "standalone" : undefined,
+  // in docker compose, send /api calls to the backend container so the browser only talks to one site.
+  // on vercel, vercel.json does this instead, and with no BACKEND_URL this does nothing
   async rewrites() {
     if (!process.env.BACKEND_URL) {
       return [];
@@ -19,7 +21,7 @@ const nextConfig: NextConfig = {
         source: "/api/:path*",
         destination: `${process.env.BACKEND_URL}/api/:path*`,
       },
-      // google sends the user back here after login, so pass it to azure too
+      // google sends the user back here after login, so pass it to the backend too
       {
         source: "/signin-google",
         destination: `${process.env.BACKEND_URL}/signin-google`,

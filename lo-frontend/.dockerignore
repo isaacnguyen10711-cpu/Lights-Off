@@ -1,0 +1,11 @@
+# these get made fresh inside docker
+node_modules/
+.next/
+
+# local env files never go in the image
+.env*
+
+# not needed to build the app
+.vercel/
+CLAUDE.md
+AGENTS.md
