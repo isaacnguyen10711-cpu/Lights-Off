@@ -148,9 +148,6 @@ export default function HomePage() {
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 md:px-8 xl:px-20 py-4 md:py-5">
         <p className="text-xl md:text-2xl font-bold tracking-tight">Lights Off</p>
         <nav className="flex items-center gap-4 md:gap-6 xl:gap-8 text-sm xl:text-base">
-          <Link href="/dashboard" className="font-semibold text-muted transition-colors hover:text-strong">
-            Dashboard
-          </Link>
           <Link href="/profile" className="font-semibold text-muted transition-colors hover:text-strong">
             Profile
           </Link>
