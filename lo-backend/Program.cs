@@ -125,8 +125,8 @@ builder.Services.AddCors(options =>
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedHost | ForwardedHeaders.XForwardedProto;
-    // only trust it if it says our vercel site
-    options.AllowedHosts.Add("lights-off-five.vercel.app");
+    // only trust it if it says our own site
+    options.AllowedHosts.Add("www.lightsoff.it.com");
     // we don't know vercel's IP addresses, so don't filter by IP
     options.KnownIPNetworks.Clear();
     options.KnownProxies.Clear();
@@ -139,7 +139,7 @@ builder.Services.AddDataProtection()
 
 var app = builder.Build();
 
-// has to run first so everything after sees the vercel address
+// has to run first so everything after sees the real site address
 app.UseForwardedHeaders();
 
 using (var scope = app.Services.CreateScope())
