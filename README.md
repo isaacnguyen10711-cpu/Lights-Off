@@ -4,7 +4,7 @@ Lights Off is a sleep tracking web application that helps users find out what af
 
 ## Status
 
-Live at https://lights-off-five.vercel.app. Sign in with email or Google.
+Live at https://www.lightsoff.it.com. Sign in with email or Google.
 
 ## Features
 
@@ -95,16 +95,20 @@ Live at https://lights-off-five.vercel.app. Sign in with email or Google.
 
 - xUnit
 
-### External APIs
+## Services and Providers
 
-- Anthropic Claude API
-- OpenAI Embeddings API (`text-embedding-3-small`)
+Every outside service the app uses, and where to manage it.
 
-### Hosting
-
-- Vercel (frontend)
-- Vercel (backend, as a Docker container built from `lo-backend/Dockerfile`)
-- Neon (serverless Postgres database)
+| What | Provider | Used for | Where to manage it |
+| --- | --- | --- | --- |
+| Domain and DNS | Namecheap | The `lightsoff.it.com` domain and its DNS records | [Namecheap dashboard](https://ap.www.namecheap.com) |
+| Hosting | Vercel | The frontend (Next.js) and the backend (Docker container), in one project | [Vercel dashboard](https://vercel.com/dashboard) |
+| Database | Neon | Serverless Postgres | [Neon console](https://console.neon.tech) |
+| Email | Resend | Confirmation and password reset emails, sent over SMTP | [Resend dashboard](https://resend.com/domains) |
+| Google sign-in | Google Cloud | The OAuth client and its allowed redirect addresses | [Google Cloud console](https://console.cloud.google.com/auth/clients) |
+| AI feedback | Anthropic | Nightly feedback and monthly reviews (Claude API) | [Claude console](https://platform.claude.com) |
+| Embeddings | OpenAI | Finding sleep articles for the monthly review (`text-embedding-3-small`) | [OpenAI dashboard](https://platform.openai.com) |
+| Code | GitHub | The repo. Vercel deploys on every push | [Lights-Off repo](https://github.com/isaacnguyen10711-cpu/Lights-Off) |
 
 ## Getting Started
 
@@ -115,7 +119,7 @@ Live at https://lights-off-five.vercel.app. Sign in with email or Google.
    - `Authentication__Google__ClientId`, `Authentication__Google__ClientSecret`
    - `Anthropic__Api__Key`
    - `OpenAI__Api__Key` (for the sleep article embeddings)
-   - `Smtp__Server`, `Smtp__Port`, `Smtp__Username`, `Smtp__Password`, `Smtp__SenderName`, `Smtp__SenderEmail` (with Gmail, the password has to be an app password, not your normal one)
+   - `Smtp__Server`, `Smtp__Port`, `Smtp__Username`, `Smtp__Password`, `Smtp__SenderName`, `Smtp__SenderEmail` (with Resend: server `smtp.resend.com`, port `587`, username `resend`, and an API key as the password)
 2. Run `dotnet ef database update`, then `dotnet run`. The first run loads the sleep articles into the database.
 3. Or run the backend in Docker instead: from the repo root, run `docker compose up --build` and the API is on http://localhost:8080 (set `NEXT_PUBLIC_API_URL=http://localhost:8080` in the frontend's `.env.local` to use it). Stop it with `docker compose down`. Google sign-in only works with the normal `dotnet run` setup.
 
@@ -132,11 +136,11 @@ Live at https://lights-off-five.vercel.app. Sign in with email or Google.
 Both parts run in one Vercel project using Vercel Services (`vercel.json` in the repo root). The frontend is built as a normal Next.js app, and the backend runs as a container built from `lo-backend/Dockerfile`. Vercel sends `/api/...` and `/signin-google` to the backend and everything else to the frontend, so the whole app lives on one address: the login cookie belongs to that site and there's no CORS to set up.
 
 - **Project settings:** root directory is the repo root (so Vercel finds `vercel.json`). `NEXT_PUBLIC_API_URL` is left unset, so the pages call `/api` on their own site.
-- **Environment variables:** the values from `lo-backend/.env`, plus `Frontend__Url` set to the Vercel address so email links point to the live site.
+- **Environment variables:** the values from `lo-backend/.env`, plus `Frontend__Url` set to `https://www.lightsoff.it.com` (no slash at the end) so email links point to the live site.
 
 ## Future Implementations
 
-- Send emails from my own domain instead of Gmail SMTP
+- Finish setting up Resend so emails come from my own domain
 - Backend Tests
 
 ## Project Structure
