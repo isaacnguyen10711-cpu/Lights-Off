@@ -24,7 +24,7 @@ namespace Lights_Off.Services.EmailService
         public async Task SendConfirmationLinkAsync(User user, string email, string confirmationLink)
         {
             // identity's link opens a plain text page on the backend, so redirect it to our confirm-email 
-            var subject = "Confirm your email";
+            var subject = "Confirm your Lights Off account";
 
             // Decode the confirmation link to ensure it is properly formatted for the frontend
             var decodedLink = System.Net.WebUtility.HtmlDecode(confirmationLink);
@@ -33,22 +33,46 @@ namespace Lights_Off.Services.EmailService
 
             var link = $"{_configuration["Frontend:Url"]}/confirm-email{queryString}";
 
-            var body = $"<p>Hi {System.Net.WebUtility.HtmlEncode(user.DisplayName ?? "there")},</p><p>Please confirm your email by clicking the link below:</p><p><a href='{link}'>Confirm Email</a></p>";
-            await SendEmailAsync(email, subject, body);
+            var name = user.DisplayName ?? "there";
+
+            var body = $"<p>Hi {System.Net.WebUtility.HtmlEncode(name)},</p>"
+                + "<p>Thanks for signing up to Lights Off, the sleep tracker. Confirm your email to start logging your sleep:</p>"
+                + $"<p><a href=\"{link}\">Confirm my email</a></p>"
+                + "<p>You got this email because someone signed up with this address. If it wasn't you, you can ignore it.</p>"
+                + "<p>Lights Off<br>www.lightsoff.it.com</p>";
+
+            // same message without the html
+            var textBody = $"Hi {name},\n\n"
+                + "Thanks for signing up to Lights Off, the sleep tracker. Confirm your email to start logging your sleep:\n\n"
+                + $"{link}\n\n"
+                + "You got this email because someone signed up with this address. If it wasn't you, you can ignore it.\n\n"
+                + "Lights Off\nwww.lightsoff.it.com";
+
+            await SendEmailAsync(email, subject, body, textBody);
         }
 
         // sends a password reset code to the user's email address and redirects them to the frontend reset password page with the code and email as query parameters
         public async Task SendPasswordResetCodeAsync(User user, string email, string resetCode)
         {
-            var subject = "Password Reset";
+            var subject = "Reset your Lights Off password";
 
             var link = $"{_configuration["Frontend:Url"]}/reset-password"
                 + $"?email={Uri.EscapeDataString(email)}&code={Uri.EscapeDataString(resetCode)}";
 
-            var body = $"<p><a href=\"{link}\">Reset your password</a></p>"
-                + "<p>If you didn't ask for this, you can ignore this email.</p>";
+            var body = "<p>Hi,</p>"
+                + "<p>Someone asked to reset the password for your Lights Off account. Pick a new one here:</p>"
+                + $"<p><a href=\"{link}\">Reset my password</a></p>"
+                + "<p>If you didn't ask for this, you can ignore this email and your password stays the same.</p>"
+                + "<p>Lights Off<br>www.lightsoff.it.com</p>";
 
-            await SendEmailAsync(email, subject, body);
+            // same message without the html
+            var textBody = "Hi,\n\n"
+                + "Someone asked to reset the password for your Lights Off account. Pick a new one here:\n\n"
+                + $"{link}\n\n"
+                + "If you didn't ask for this, you can ignore this email and your password stays the same.\n\n"
+                + "Lights Off\nwww.lightsoff.it.com";
+
+            await SendEmailAsync(email, subject, body, textBody);
         }
 
         // Required by the interface, but not used in this implementation
@@ -56,10 +80,11 @@ namespace Lights_Off.Services.EmailService
         {
             var subject = "Reset your password";
             var body = $"<p>Hi {System.Net.WebUtility.HtmlEncode(user.DisplayName ?? "there")},</p><p>You can reset your password by clicking the link below:</p><p><a href='{resetLink}'>Reset Password</a></p>";
-            await SendEmailAsync(email, subject, body);
+            var textBody = $"You can reset your password here: {resetLink}";
+            await SendEmailAsync(email, subject, body, textBody);
         }
 
-        private async Task SendEmailAsync(string email, string subject, string body)
+        private async Task SendEmailAsync(string email, string subject, string body, string textBody)
         {
             try
             {
@@ -67,10 +92,12 @@ namespace Lights_Off.Services.EmailService
                 message.From.Add(new MailboxAddress(_smtpSettings.SenderName, _smtpSettings.SenderEmail));
                 message.To.Add(MailboxAddress.Parse(email));
                 message.Subject = subject;
-                message.Body = new TextPart("html")
+                // send both versions, spam filters don't like html only
+                message.Body = new BodyBuilder
                 {
-                    Text = body
-                };
+                    HtmlBody = body,
+                    TextBody = textBody
+                }.ToMessageBody();
 
                 using (var client = new MailKit.Net.Smtp.SmtpClient())
                 {
