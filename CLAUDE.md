@@ -30,5 +30,4 @@ Done: email/Google login (Google works on the live site too), email confirmation
 
 Next, in order:
 
-1. Finish setting up Resend so emails come from Isaac's own domain.
-2. Backend tests. `GetSleepLogs_ReturnsOk` fails with 401, most likely because the test user never confirms their email.
+1. Backend tests. `GetSleepLogs_ReturnsOk` fails with 401, most likely because the test user never confirms their email.

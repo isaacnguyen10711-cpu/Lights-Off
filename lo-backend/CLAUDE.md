@@ -33,7 +33,7 @@ ASP.NET Core 10 API with EF Core on Postgres (Neon), ASP.NET Identity with cooki
 
 - Implements `IEmailSender<User>`. Only `SendConfirmationLinkAsync` and `SendPasswordResetCodeAsync` are called by `MapIdentityApi`.
 - Links point at the frontend (`/confirm-email`, `/reset-password`) using `Frontend:Url` from config. The confirm link keeps the query string from Identity's link (HTML-decoded).
-- SMTP settings come from `.env`.
+- Sent through Resend over SMTP, from `noreply@lightsoff.it.com` (DNS records are on Namecheap). SMTP settings come from `.env` locally and the Vercel env vars live.
 
 ## Sleep coach (`Services/SleepCoachService/ClaudeSleepCoach.cs`)
 

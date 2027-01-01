@@ -140,7 +140,6 @@ Both parts run in one Vercel project using Vercel Services (`vercel.json` in the
 
 ## Future Implementations
 
-- Finish setting up Resend so emails come from my own domain
 - Backend Tests
 
 ## Project Structure
