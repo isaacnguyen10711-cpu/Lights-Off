@@ -16,8 +16,9 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 // same as boxStyles, just without the brighter border on hover
 const sectionStyles = "rounded-2xl border border-line bg-field p-4 md:p-5 xl:p-6";
 
+// appearance-none and min-w-0 stop iphones making the time boxes too wide
 const inputStyles =
-  "mt-2 h-12 md:h-11 xl:h-12 w-full rounded-xl border border-line bg-night px-4 md:px-3 xl:px-4 text-base md:text-sm xl:text-base text-strong tabular-nums scheme-dark focus:border-strong focus:outline-none";
+  "mt-2 h-12 md:h-11 xl:h-12 w-full min-w-0 appearance-none rounded-xl border border-line bg-night px-4 md:px-3 xl:px-4 text-base md:text-sm xl:text-base text-strong tabular-nums scheme-dark focus:border-strong focus:outline-none";
 
 // small text under the 1 to 10 rows, like "Awful ... Great"
 const hintStyles = "mt-2 flex justify-between text-xs text-muted";
